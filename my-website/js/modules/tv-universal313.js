@@ -82,16 +82,33 @@ function back(){
   if(file&&file!=='index.html'){history.length>1?history.back():location.assign('index.html');return}
   if(!backArmed){backArmed=true;window.cfToast?.('Press Back again to exit');setTimeout(function(){backArmed=false},1800)}
 }
+function shortcut(code,key){
+  if(code===49||key==='1'){window.scrollTo({top:0,behavior:'smooth'});first();return true}
+  if(code===50||key==='2'){window.openSearch?.();return true}
+  if(code===51||key==='3'){window.viewWatchlist?.();return true}
+  if(code===52||key==='4'){window.openMenuDrawer?.();return true}
+  if(code===53||key==='5'){window.CineFlexMyListPro?.open?.();return true}
+  return false;
+}
+function scrollRow(dir){
+  var el=visible(document.activeElement)?document.activeElement:lastFocus;
+  var row=el&&el.closest('.scroller,.movie-row,[class*="scroller"],.search-results-grid,#search-results,.episode-list-container');
+  if(!row)return false;
+  row.scrollBy({left:(dir==='next'?1:-1)*Math.max(500,row.clientWidth*.85),behavior:'smooth'});return true;
+}
 function onKey(e){
   if(!enabled)return;
   var key=e.key||'',code=e.keyCode||e.which,target=e.target,editing=target&&/INPUT|TEXTAREA/.test(target.tagName);
   if(editing&&!codeIn(code,KEYS.back)&&key!=='Escape')return;
+  if(!editing&&shortcut(code,key)){e.preventDefault();e.stopImmediatePropagation();return}
+  if(!editing&&(key==='PageDown'||key==='PageUp')&&scrollRow(key==='PageDown'?'next':'prev')){e.preventDefault();e.stopImmediatePropagation();return}
+  if(!editing&&key==='End'){var all=items();if(all.length){e.preventDefault();e.stopImmediatePropagation();setFocus(all[all.length-1]);return}}
   var dir=codeIn(code,KEYS.left)||key==='ArrowLeft'?'left':codeIn(code,KEYS.right)||key==='ArrowRight'?'right':codeIn(code,KEYS.up)||key==='ArrowUp'?'up':codeIn(code,KEYS.down)||key==='ArrowDown'?'down':'';
   if(dir){e.preventDefault();e.stopImmediatePropagation();move(dir);return}
   if(codeIn(code,KEYS.enter)||key==='Enter'||key===' '){e.preventDefault();e.stopImmediatePropagation();activate();return}
   if(codeIn(code,KEYS.back)||key==='Escape'||key==='BrowserBack'||key==='GoBack'){e.preventDefault();e.stopImmediatePropagation();back()}
 }
-function help(){if(document.querySelector('.cf-tv-help'))return;var el=document.createElement('div');el.className='cf-tv-help';el.innerHTML='<kbd>◀ ▲ ▼ ▶</kbd> Navigate &nbsp; <kbd>OK</kbd> Select &nbsp; <kbd>Back</kbd> Return';document.body.appendChild(el)}
+function help(){if(document.querySelector('.cf-tv-help'))return;var el=document.createElement('div');el.className='cf-tv-help';el.innerHTML='<kbd>◀ ▲ ▼ ▶</kbd> Navigate &nbsp; <kbd>OK</kbd> Select &nbsp; <kbd>Back</kbd> Return &nbsp; <span class="cf-tv-shortcuts"><kbd>1</kbd> Home <kbd>2</kbd> Search <kbd>3</kbd> My List <kbd>4</kbd> Menu <kbd>5</kbd> Library</span>';document.body.appendChild(el)}
 function set(on,persist){
   enabled=!!on;document.documentElement.classList.toggle('cf-tv-ui',enabled);document.body.classList.toggle('cf-tv-ui',enabled);
   if(persist)localStorage.setItem('cineflex_tv_mode',enabled?'on':'off');

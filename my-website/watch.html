@@ -36,11 +36,11 @@
           <span class="eyebrow">STREAMING SERVER</span>
           <strong id="currentServerLabel">Server 1 • vidsrc.sbs</strong>
         </div>
-        <div class="server-smart-actions"><button id="fastestServerBtn" class="fastest-server-btn" type="button"><i class="fa-solid fa-bolt"></i> Fastest (Recommended)</button></div><div id="serverButtons" class="server-buttons"></div>
+        <div class="server-smart-actions"><span class="server-only-label"><i class="fa-solid fa-bolt"></i> PRIMARY SERVER</span></div><div id="serverButtons" class="server-buttons"></div>
       </div>
       <div id="serverNotice" class="server-notice" hidden>
         <span id="serverNoticeText"><i class="fa-solid fa-circle-exclamation"></i> Matagal mag-load ang server na ito.</span>
-        <button id="nextServerBtn" type="button">Try next server</button>
+        <button id="nextServerBtn" type="button">Retry Server</button>
       </div>
       <div class="player-frame-wrap" id="playerFrameWrap">
         <div class="player-v4-status" id="playerV4Status" aria-live="polite">
@@ -49,7 +49,7 @@
           <span id="playerV4StatusText">Please wait while CineFlex prepares the player.</span>
           <div class="player-v4-recovery">
             <button id="retryServerBtn" type="button"><i class="fa-solid fa-rotate-right"></i> Retry</button>
-            <button id="fallbackServerBtn" type="button"><i class="fa-solid fa-shuffle"></i> Next Server</button>
+            <button id="fallbackServerBtn" type="button"><i class="fa-solid fa-rotate-right"></i> Retry Server</button>
           </div>
         </div>
         <iframe id="watchFrame" title="CineFlex player" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; gyroscope; clipboard-write" allowfullscreen webkitallowfullscreen mozallowfullscreen scrolling="no" referrerpolicy="origin-when-cross-origin"></iframe>
@@ -71,7 +71,7 @@
         </div>
         <div class="player-v4-toolbar-actions">
           <button id="toolbarRetryBtn" type="button" aria-label="Retry current server"><i class="fa-solid fa-rotate-right"></i></button>
-          <button id="toolbarServerBtn" type="button" aria-label="Switch server"><i class="fa-solid fa-shuffle"></i></button>
+          
           <button id="toolbarFullscreenBtn" type="button" aria-label="Fullscreen"><i class="fa-solid fa-expand"></i></button>
         </div>
       </div>

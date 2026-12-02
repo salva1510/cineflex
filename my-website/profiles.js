@@ -306,7 +306,18 @@
   async function selectProfile(id, silent) {
     const targetProfile = state.profiles.find(profile => profile.id === id);
     if (!targetProfile) return;
-    if (targetProfile.pinHash) {
+    const previousProfileId = localStorage.getItem("cineflex_profile") || "";
+    const activeProfile = state.profiles.find(profile => profile.id === previousProfileId);
+    // A PIN on a Kids profile is the parent gate for leaving that profile.
+    if (activeProfile?.kids && activeProfile.pinHash && activeProfile.id !== id) {
+      const parentPin = window.prompt("Parent PIN required to leave this Kids profile:");
+      if (parentPin === null) return;
+      if (!/^\\d{4,6}$/.test(parentPin) || !(await verifyProfilePin(parentPin, activeProfile.pinHash))) {
+        toast("Incorrect Parent PIN.");
+        return;
+      }
+    }
+    if (targetProfile.pinHash && targetProfile.id !== previousProfileId) {
       const enteredPin = window.prompt("Enter 4–6 digit Profile PIN to continue:");
       if (enteredPin === null) return;
       if (!/^\\d{4,6}$/.test(enteredPin) || !(await verifyProfilePin(enteredPin, targetProfile.pinHash))) {
@@ -314,7 +325,6 @@
         return;
       }
     }
-    const previousProfileId = localStorage.getItem("cineflex_profile") || "";
     const isActualSwitch = previousProfileId !== id;
 
     // Firebase may fire auth callbacks more than once during login/session restore.

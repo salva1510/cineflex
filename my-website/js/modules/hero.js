@@ -10,6 +10,7 @@
   let player = null;
   let paused = false;
   let trailerPlaying = false;
+  let heroInView = true;
   let soundEnabled = sessionStorage.getItem('cineflex_trailer_sound') === 'on';
   window.CineFlexHeroTrailerPlaying = false;
 
@@ -29,6 +30,12 @@
     ['pointerdown','touchstart','click','keydown'].forEach(type =>
       document.addEventListener(type, unlock, { once: true, capture: true, passive: type !== 'keydown' })
     );
+  }
+
+  function invalidateTrailer() {
+    trailerToken++;
+    clearTimeout(trailerTimer);
+    trailerTimer = null;
   }
 
   function clearTimers() {
@@ -90,6 +97,7 @@
   function rotate(direction) {
     const list = items();
     if (list.length < 2 || typeof window.setBanner !== 'function') return;
+    invalidateTrailer();
     destroyPlayer();
     clearTimers();
     window.currentBannerIndex = (Number(window.currentBannerIndex || 0) + direction + list.length) % list.length;
@@ -117,7 +125,9 @@
 
   async function startTrailer(item) {
     const box = $('cf-hero-video');
-    if (!box || !item?.id) {
+    if (!box || !item?.id || document.hidden || !heroInView || window.matchMedia('(max-width: 760px)').matches) {
+      invalidateTrailer();
+      destroyPlayer();
       scheduleFallback();
       return;
     }
@@ -127,12 +137,12 @@
     trailerTimer = setTimeout(async () => {
       try {
         const trailer = await findTrailer(item, token);
-        if (!trailer?.key || token !== trailerToken) {
+        if (!trailer?.key || token !== trailerToken || document.hidden || !heroInView) {
           scheduleFallback();
           return;
         }
         await loadYouTubeAPI();
-        if (token !== trailerToken) return;
+        if (token !== trailerToken || document.hidden || !heroInView) return;
         const mount = document.createElement('div');
         mount.id = `cf-hero-player-${token}`;
         box.replaceChildren(mount);
@@ -202,7 +212,7 @@
       button.className = index === Number(window.currentBannerIndex || 0) ? 'active' : '';
       button.setAttribute('aria-label', `Show featured title ${index + 1}`);
       button.onclick = () => {
-        destroyPlayer(); clearTimers();
+        invalidateTrailer(); destroyPlayer(); clearTimers();
         window.currentBannerIndex = index;
         window.setBanner(list[index]);
       };
@@ -232,9 +242,25 @@
     $('cf-hero-prev')?.addEventListener('click', () => rotate(-1));
     $('cf-hero-next')?.addEventListener('click', () => rotate(1));
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) clearTimers();
-      else if (current()) startTrailer(current());
+      if (document.hidden) {
+        invalidateTrailer();
+        clearTimers();
+        destroyPlayer();
+      } else if (current() && heroInView) startTrailer(current());
     });
+    if ('IntersectionObserver' in window && banner) {
+      const heroObserver = new IntersectionObserver(entries => {
+        heroInView = entries.some(entry => entry.isIntersecting && entry.intersectionRatio > 0.15);
+        if (!heroInView) {
+          invalidateTrailer();
+          clearTimers();
+          destroyPlayer();
+        } else if (!document.hidden && current()) {
+          startTrailer(current());
+        }
+      }, { threshold: [0, 0.15, 0.5] });
+      heroObserver.observe(banner);
+    }
     const wait = setInterval(() => {
       patchSetBanner();
       const item = current();

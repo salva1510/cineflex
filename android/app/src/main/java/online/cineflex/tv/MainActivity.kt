@@ -16,6 +16,7 @@ import android.widget.FrameLayout
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private var backPending = false
     private val homeUrl = "https://www.cineflex.online/"
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -77,12 +78,16 @@ class MainActivity : Activity() {
     }
 
     private fun handleBack(): Boolean {
+        if (backPending) return true
+        backPending = true
         webView.evaluateJavascript(
-            "document.dispatchEvent(new KeyboardEvent('keydown',{key:'BrowserBack',keyCode:4,which:4,bubbles:true}));", null
-        )
-        webView.postDelayed({
-            if (webView.canGoBack()) webView.goBack()
-        }, 120)
+            "(function(){var e=new KeyboardEvent('keydown',{key:'BrowserBack',keyCode:4,which:4,bubbles:true,cancelable:true});return document.dispatchEvent(e);})()"
+        ) { result ->
+            backPending = false
+            // CineFlex handles Back in its own UI first (drawer, search, modal, etc.).
+            // Only use WebView history when the site did not consume the key.
+            if (result == "true" && webView.canGoBack()) webView.goBack()
+        }
         return true
     }
 

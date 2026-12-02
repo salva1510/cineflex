@@ -1,0 +1,6 @@
+/* CineFlex Ultimate Pro — profile PIN controls */
+.profile-pin-field{display:grid;gap:7px;margin:18px 0;padding:15px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.035)}
+.profile-pin-field label{font-size:.84rem;font-weight:850;color:#fff}
+.profile-pin-field input{width:100%;box-sizing:border-box;min-height:46px;border:1px solid rgba(255,255,255,.15);border-radius:12px;background:#10131b;color:#fff;padding:0 13px;font-size:1rem;letter-spacing:.2em;outline:none}
+.profile-pin-field input:focus{border-color:#e50914;box-shadow:0 0 0 3px rgba(229,9,20,.15)}
+.profile-pin-field small{color:#9ca3af;font-size:.76rem;line-height:1.45}

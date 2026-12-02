@@ -46,7 +46,7 @@
   }));
 
   async function countCollection(name){try{const snap=await db.collection(name).get();return snap.size}catch(e){console.warn(name,e);return 0}}
-  async function countProfiles(){try{const snap=await db.collectionGroup('profiles').get();return snap.size}catch(e){console.warn('profiles count',e);return 0}}
+  async function loadProfileMetrics(){try{const snap=await db.collectionGroup('profiles').get();let resume=0,history=0;snap.forEach(doc=>{const d=doc.data()||{};resume+=Array.isArray(d.continueWatching)?d.continueWatching.length:0;history+=Array.isArray(d.history)?d.history.length:0});return {profiles:snap.size,resume,history}}catch(e){console.warn('profile metrics unavailable',e);return {profiles:0,resume:0,history:0}}}
 
   function renderRooms(snapshot){
     let viewers=0; const rooms=[]; snapshot.forEach(doc=>{const d={id:doc.id,...doc.data()};viewers+=Number(d.memberCount||d.viewerCount||0);rooms.push(d)});
@@ -57,8 +57,9 @@
 
   async function loadDashboard(){
     $('firebaseStatus').textContent='Connected';
-    const [users,profiles]=await Promise.all([countCollection('users'),countProfiles()]);
-    $('totalUsers').textContent=users;$('totalProfiles').textContent=profiles;
+    const [users,metrics]=await Promise.all([countCollection('users'),loadProfileMetrics()]);
+    $('totalUsers').textContent=users;$('totalProfiles').textContent=metrics.profiles;
+    $('resumeItems').textContent=metrics.resume;$('historyItems').textContent=metrics.history;
     unsubscribeRooms=db.collection('watchPartyRooms').orderBy('updatedAt','desc').limit(30).onSnapshot(renderRooms,()=>{
       db.collection('watchPartyRooms').limit(30).onSnapshot(renderRooms,err=>{$('recentRooms').textContent='Could not load rooms.';console.error(err)});
     });

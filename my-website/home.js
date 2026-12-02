@@ -177,32 +177,55 @@ function cfRenderHomeError(containerId, retryLabel = 'Retry') {
   container.innerHTML = `<div class="cf-home-error"><i class="fa-solid fa-triangle-exclamation"></i><strong>Unable to load this section</strong><button type="button" onclick="init()">${retryLabel}</button></div>`;
 }
 
+const CF_HOME_CACHE_KEY = 'cineflex_home_feed_cache_v1';
+const CF_HOME_CACHE_MS = 30 * 60 * 1000;
+
+function cfRenderHomeFeeds(data) {
+  const trending = Array.isArray(data?.trending) ? data.trending : [];
+  const filipino = Array.isArray(data?.filipino) ? data.filipino : [];
+  const korean = Array.isArray(data?.korean) ? data.korean : [];
+  if (trending.length) {
+    trendingItems = trending;
+    currentBannerIndex = Math.min(currentBannerIndex, trendingItems.length - 1);
+    setBanner(trendingItems[currentBannerIndex] || trendingItems[0]);
+  }
+  if (filipino.length) displayCards(filipino, 'filipino-list');
+  if (korean.length) displayCards(korean, 'kdrama-list');
+}
+
 async function init() {
+  let cached = null;
+  try {
+    cached = JSON.parse(localStorage.getItem(CF_HOME_CACHE_KEY) || 'null');
+    if (cached?.data) cfRenderHomeFeeds(cached.data);
+  } catch (_) {}
+
+  updateContinueUI();
+  setupInfiniteScroll();
+  document.body.classList.add('cf-home-ready');
+
   const requests = [
     cfFetchJson(`${BASE_URL}/trending/all/day?api_key=${API_KEY}`),
     cfFetchJson(`${BASE_URL}/discover/movie?api_key=${API_KEY}&region=PH&with_origin_country=PH&sort_by=popularity.desc`),
     cfFetchJson(`${BASE_URL}/discover/tv?api_key=${API_KEY}&with_original_language=ko&with_genres=18&sort_by=popularity.desc`)
   ];
   const [trendingResult, filipinoResult, koreanResult] = await Promise.allSettled(requests);
+  const fresh = {
+    trending: trendingResult.status === 'fulfilled' ? (trendingResult.value.results || []) : (cached?.data?.trending || []),
+    filipino: filipinoResult.status === 'fulfilled' ? (filipinoResult.value.results || []) : (cached?.data?.filipino || []),
+    korean: koreanResult.status === 'fulfilled' ? (koreanResult.value.results || []) : (cached?.data?.korean || [])
+  };
 
-  if (trendingResult.status === 'fulfilled') {
-    trendingItems = Array.isArray(trendingResult.value.results) ? trendingResult.value.results : [];
-    if (trendingItems.length) setBanner(trendingItems[0]);
-  } else {
-    console.warn('Trending load failed:', trendingResult.reason);
-    document.getElementById('cf-hero-status-text')?.replaceChildren(document.createTextNode('Offline preview'));
-  }
+  if (trendingResult.status === 'rejected') console.warn('Trending load failed:', trendingResult.reason);
+  if (filipinoResult.status === 'rejected') console.warn('Filipino titles load failed:', filipinoResult.reason);
+  if (koreanResult.status === 'rejected') console.warn('Korean titles load failed:', koreanResult.reason);
 
-  if (filipinoResult.status === 'fulfilled') displayCards(filipinoResult.value.results || [], 'filipino-list');
-  else cfRenderHomeError('filipino-list');
+  cfRenderHomeFeeds(fresh);
+  try { localStorage.setItem(CF_HOME_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data: fresh })); } catch (_) {}
 
-  if (koreanResult.status === 'fulfilled') displayCards(koreanResult.value.results || [], 'kdrama-list');
-  else cfRenderHomeError('kdrama-list');
-
-  updateContinueUI();
-  await cfLoadPersonalizedRows();
-  setupInfiniteScroll();
-  document.body.classList.add('cf-home-ready');
+  const runPersonalized = () => cfLoadPersonalizedRows().catch(error => console.warn('Personalized rows skipped:', error));
+  if ('requestIdleCallback' in window) requestIdleCallback(runPersonalized, { timeout: 2500 });
+  else setTimeout(runPersonalized, 900);
 }
 
 
@@ -903,7 +926,7 @@ if (iframePlayer) {
     });
 }
 
-setTimeout(getRecommendedContent, 2000);
+// Personalized rows are loaded once by the cached, idle-time homepage loader.
 
 // ======================================
 // CINEFLEX PREMIUM ENGINE v2.0

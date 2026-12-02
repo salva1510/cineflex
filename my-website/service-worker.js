@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-316.3-auto-update";
+const CACHE_NAME = "cineflex-316.4-quick-jump";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -45,7 +45,7 @@ const CORE_ASSETS = [
   "/js/modules/ultimate-pro-sync316.js",
   "/css/modules/ultimate-pro-sync316.css",
   "/css/modules/ultimate-pro-pin3161.css",
-  "/css/modules/ultimate-pro-history3162.css",
+  "/css/modules/ultimate-pro-history3162.css",\n  "/css/modules/quick-jump3164.css",\n  "/js/modules/quick-jump3164.js",
   "/js/modules/ultimate-pro-history3162.js",
   "/profiles.js"
 ];

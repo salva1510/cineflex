@@ -1,0 +1,178 @@
+/* CineFlex Ultra 314.2 — home experience refinement
+   Additive presentation layer; preserves existing app and data behavior. */
+:root {
+  --cf-surface: rgba(18,20,26,.88);
+  --cf-surface-soft: rgba(255,255,255,.045);
+  --cf-border: rgba(255,255,255,.085);
+  --cf-muted: #a6a8b1;
+  --cf-red: #e50914;
+  --cf-radius: 16px;
+}
+body { letter-spacing: .002em; }
+body:not(.cf-tv-ui) .banner {
+  min-height: min(790px, 82vh) !important;
+  height: min(790px, 82vh) !important;
+  mask-image: linear-gradient(to bottom,#000 87%,transparent 100%);
+}
+body:not(.cf-tv-ui) .banner::after {
+  content:""; position:absolute; inset:auto 0 0; height:42%;
+  z-index:5; pointer-events:none;
+  background:linear-gradient(0deg,#090a0e 0%,rgba(9,10,14,.72) 35%,transparent 100%);
+}
+body:not(.cf-tv-ui) .banner:before {
+  background:linear-gradient(90deg,rgba(3,4,7,.86) 0%,rgba(3,4,7,.48) 40%,rgba(3,4,7,.05) 78%),
+    linear-gradient(0deg,rgba(7,8,11,.5),transparent 48%) !important;
+}
+body:not(.cf-tv-ui) .banner-content { max-width: min(680px, 76vw); }
+body:not(.cf-tv-ui) #banner-title { max-width: 680px; }
+body:not(.cf-tv-ui) .cf-hero-status {
+  display:inline-flex; align-items:center; gap:9px;
+  color:#e5e7eb; font-size:.78rem; font-weight:750;
+  letter-spacing:.04em; margin-top:15px;
+}
+body:not(.cf-tv-ui) .cf-live-dot {
+  width:7px; height:7px; border-radius:50%; background:#35e68a;
+  box-shadow:0 0 0 4px rgba(53,230,138,.12),0 0 14px rgba(53,230,138,.65);
+}
+body:not(.cf-tv-ui) .content {
+  position:relative; z-index:6;
+  padding-top:0; padding-bottom:clamp(60px,8vw,110px);
+}
+body:not(.cf-tv-ui) .content .row {
+  position:relative; margin-block:clamp(27px,3.4vw,48px);
+}
+body:not(.cf-tv-ui) .cf-section-title,
+body:not(.cf-tv-ui) .cf-row-heading {
+  display:flex; justify-content:space-between; gap:18px;
+  padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.07);
+}
+body:not(.cf-tv-ui) .cf-section-title h2,
+body:not(.cf-tv-ui) .cf-row-heading h2 {
+  margin:4px 0 0; line-height:1.12; color:#f8f8fa;
+}
+body:not(.cf-tv-ui) .cf-section-title button,
+body:not(.cf-tv-ui) .cf-row-heading button {
+  min-height:38px; border:1px solid var(--cf-border);
+  border-radius:999px; padding:0 13px;
+  color:#e8e8ec; background:rgba(255,255,255,.045);
+  font-size:.78rem; font-weight:800;
+}
+body:not(.cf-tv-ui) .scroller {
+  gap:clamp(11px,1.25vw,19px); padding:17px 3px 25px;
+  scroll-padding-inline:4px;
+}
+body:not(.cf-tv-ui) .scroller .card {
+  min-width:clamp(122px,12vw,184px);
+  width:clamp(122px,12vw,184px);
+  height:auto; aspect-ratio:2/3;
+  border-radius:13px; background:#15161b;
+  box-shadow:0 9px 24px rgba(0,0,0,.25);
+}
+body:not(.cf-tv-ui) .scroller .card img {
+  display:block; border:0; border-radius:inherit;
+}
+body:not(.cf-tv-ui) .scroller .card:after {
+  content:""; position:absolute; inset:42% 0 0; pointer-events:none;
+  background:linear-gradient(0deg,rgba(0,0,0,.82),transparent);
+  opacity:.55;
+}
+body:not(.cf-tv-ui) .scroller .card .card-info-overlay {
+  z-index:2; opacity:1; padding:32px 10px 11px;
+  background:transparent; text-align:left;
+}
+body:not(.cf-tv-ui) .scroller .card .card-title {
+  color:#fff; font-size:.78rem; line-height:1.3;
+  white-space:normal; display:-webkit-box;
+  -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+body:not(.cf-tv-ui) .scroller .card:hover {
+  transform:translateY(-5px) scale(1.025) !important;
+  box-shadow:0 18px 36px rgba(0,0,0,.52),0 0 0 1px rgba(255,255,255,.16) !important;
+}
+body:not(.cf-tv-ui) .cf-top10-scroller {
+  gap:clamp(13px,1.7vw,24px); padding:14px 4px 28px;
+}
+body:not(.cf-tv-ui) .cf-top10-scroller > * {
+  border-radius:14px;
+}
+body:not(.cf-tv-ui) .cf-top10-controls button {
+  width:38px; height:38px; border-radius:50%;
+  background:rgba(255,255,255,.06); border:1px solid var(--cf-border);
+  color:#fff;
+}
+body:not(.cf-tv-ui) .cf-poster-skeleton,
+body:not(.cf-tv-ui) .cf-top10-skeleton {
+  border-radius:13px; background-color:#17191f;
+  background-image:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.065) 42%,transparent 64%);
+  background-size:220% 100%;
+}
+body:not(.cf-tv-ui) .cf-legal-footer {
+  padding:38px clamp(18px,5vw,76px) calc(32px + env(safe-area-inset-bottom));
+}
+body:not(.cf-tv-ui) .cf-legal-footer__brand p {
+  max-width:460px; color:var(--cf-muted); line-height:1.65;
+}
+body:not(.cf-tv-ui) .cf-legal-footer__links a {
+  border:1px solid var(--cf-border); border-radius:999px;
+  padding:10px 14px; background:rgba(255,255,255,.035);
+}
+body:not(.cf-tv-ui) .cf-legal-footer__links a:hover {
+  color:#fff; border-color:rgba(229,9,20,.45); background:rgba(229,9,20,.09);
+}
+body:not(.cf-tv-ui) .cf-native-bottom-nav .nav-item {
+  min-height:58px; border-radius:13px; gap:5px;
+  font-weight:750; font-size:.68rem;
+}
+body:not(.cf-tv-ui) .cf-native-bottom-nav .nav-item i { font-size:1.08rem; }
+body:not(.cf-tv-ui) .cf-native-bottom-nav .nav-item.active {
+  background:rgba(229,9,20,.10);
+}
+@media (min-width:1100px) {
+  body:not(.cf-tv-ui) .content { padding-inline:clamp(32px,5.2vw,88px); }
+  body:not(.cf-tv-ui) .scroller .card { min-width:clamp(150px,12.2vw,190px); width:clamp(150px,12.2vw,190px); }
+}
+@media (max-width:760px) {
+  body:not(.cf-tv-ui) .banner {
+    height:76vh !important; min-height:590px !important;
+    max-height:760px; background-position:64% center !important;
+  }
+  body:not(.cf-tv-ui) .banner:before {
+    background:linear-gradient(0deg,#090a0e 0%,rgba(4,5,8,.66) 45%,rgba(4,5,8,.10) 100%) !important;
+  }
+  body:not(.cf-tv-ui) .banner-content {
+    left:18px !important; right:18px !important;
+    bottom:clamp(90px,13vh,125px) !important;
+    width:auto !important; max-width:none !important;
+  }
+  body:not(.cf-tv-ui) #banner-title {
+    font-size:clamp(2.25rem,10.5vw,3.65rem) !important;
+    line-height:.94 !important; letter-spacing:-.055em !important;
+  }
+  body:not(.cf-tv-ui) #banner-desc { max-width:520px; font-size:.86rem !important; }
+  body:not(.cf-tv-ui) .content { padding-inline:15px; padding-bottom:100px; }
+  body:not(.cf-tv-ui) .content .row { margin-block:26px; }
+  body:not(.cf-tv-ui) .scroller { gap:11px; padding:13px 2px 21px; }
+  body:not(.cf-tv-ui) .scroller .card {
+    min-width:clamp(112px,31vw,150px);
+    width:clamp(112px,31vw,150px);
+    border-radius:11px;
+  }
+  body:not(.cf-tv-ui) .scroller .card .card-info-overlay { padding:25px 8px 8px; }
+  body:not(.cf-tv-ui) .scroller .card .card-title { font-size:.72rem; }
+  body:not(.cf-tv-ui) .cf-section-title,
+  body:not(.cf-tv-ui) .cf-row-heading { padding-bottom:10px; }
+  body:not(.cf-tv-ui) .cf-section-title h2,
+  body:not(.cf-tv-ui) .cf-row-heading h2 { font-size:1.2rem; }
+  body:not(.cf-tv-ui) .cf-native-bottom-nav .nav-item { min-height:55px; }
+  body:not(.cf-tv-ui) .cf-legal-footer { padding-bottom:calc(100px + env(safe-area-inset-bottom)); }
+}
+@media (max-width:390px) {
+  body:not(.cf-tv-ui) .banner { min-height:560px !important; }
+  body:not(.cf-tv-ui) .banner-buttons button { min-height:40px !important; padding-inline:12px !important; font-size:.8rem !important; }
+  body:not(.cf-tv-ui) .cf-section-title h2,
+  body:not(.cf-tv-ui) .cf-row-heading h2 { font-size:1.08rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  body:not(.cf-tv-ui) .scroller .card,
+  body:not(.cf-tv-ui) .cf-top10-scroller > * { transition:none !important; }
+}

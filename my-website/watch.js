@@ -2,40 +2,15 @@
   const API_KEY='742aa17a327005b91fb6602054523286', BASE='https://api.themoviedb.org/3', IMG='https://image.tmdb.org/t/p/w500';
   const q=new URLSearchParams(location.search), id=q.get('id'), type=q.get('type')==='tv'?'tv':'movie';
   const SERVERS=[{
-  id: 'zxc',
-  name: 'zxcstream.cc',
-  label: 'Server 1',
-  note: 'Primary',
-  movie: id => `https://zxcstream.cc/player/movie/${id}?dubLang=tl&dubType=0`,
-  tv: (id, s, e) => `https://zxcstream.cc/player/tv/${id}/${s}/${e}?dubLang=tl&dubType=0`
-},
-    {
-  id: 'vidstuck',
-  name: 'VidStuck',
-  label: 'Server 2',
-  movie: id => `https://vidstuck.cc/movie/${id}`,
-  tv: (id, s, e) => `https://vidstuck.cc/tv/${id}/${s}/${e}`
-},
-    {id:'peach',name:'peachify.pro',label:'Server 3',note:'Backup 2',movie:id=>`https://peachify.pro/embed/movie/${id}`,tv:(id,s,e)=>`https://peachify.pro/embed/tv/${id}/${s}/${e}`},
-    {id:'oneembed',name:'1embed.cc',label:'Server 4',note:'Backup 3',movie:id=>`https://1embed.cc/embed/movie/${id}`,tv:(id,s,e)=>`https://1embed.cc/embed/tv/${id}/${s}/${e}`},
-    {id:'vidsrcme',name:'vidsrcme.ru',label:'Server 5',note:'Backup 4',movie:id=>`https://vidsrcme.ru/embed/movie/${id}`,tv:(id,s,e)=>`https://vidsrcme.ru/embed/tv/${id}/${s}/${e}`},
-    {id:'vidsrcto',name:'vidsrc.to',label:'Server 6',note:'Backup 5',movie:id=>`https://vidsrc.to/embed/movie/${id}`,tv:(id,s,e)=>`https://vidsrc.to/embed/tv/${id}/${s}/${e}`},
-    {id:'vsembed',name:'vsembed.ru',label:'Server 7',note:'Backup 6',movie:id=>`https://vsembed.ru/embed/movie/${id}`,tv:(id,s,e)=>`https://vsembed.ru/embed/tv/${id}/${s}/${e}`},
-    {id:'twoembed',name:'2embed.cc',label:'Server 8',note:'Backup 7',movie:id=>`https://2embed.cc/embed/${id}`,tv:(id,s,e)=>`https://2embed.cc/embedtv/${id}&s=${s}&e=${e}`},
-    {id:'moviepire',name:'video.moviepire.co',label:'Server 9',note:'Backup 8',movie:id=>`https://video.moviepire.co/embed/movie/${id}`,tv:(id,s,e)=>`https://video.moviepire.co/embed/tv/${id}/${s}/${e}`},
-    {id:'vidfast',name:'vidfast.vc',label:'Server 10',note:'Backup 9',movie:id=>`https://vidfast.vc/movie/${id}?autoPlay=true`,tv:(id,s,e)=>`https://vidfast.vc/tv/${id}/${s}/${e}?autoPlay=true`},
-    {
-  id: 'zxc',
-  name: 'zxcstream.cc',
-  label: 'Server 1',
-  note: 'Primary',
-  movie: id => `https://zxcstream.cc/player/movie/${id}?dubLang=tl&dubType=0`,
-  tv: (id, s, e) => `https://zxcstream.cc/player/tv/${id}/${s}/${e}?dubLang=tl&dubType=0`
-},
-    {id:'vidnest',name:'vidnest.fun',label:'Server 12',note:'Backup 11',movie:id=>`https://vidnest.fun/movie/${id}`,tv:(id,s,e)=>`https://vidnest.fun/tv/${id}/${s}/${e}`}
-  ];
+    id:'zxc',
+    name:'zxcstream.cc',
+    label:'Server 1',
+    note:'Primary',
+    movie:id=>`https://zxcstream.cc/player/movie/${id}?dubLang=tl&dubType=0`,
+    tv:(id,s,e)=>`https://zxcstream.cc/player/tv/${id}/${s}/${e}?dubLang=tl&dubType=0`
+  }];
   if(localStorage.getItem('cineflex_server_order_build')!=='310.1'){
-    localStorage.setItem('cineflex_preferred_server','vidsrcsbs');
+    localStorage.setItem('cineflex_preferred_server','zxc');
     localStorage.setItem('cineflex_server_order_build','310.1');
   }
   let season=Number(q.get('season')||1), episode=Number(q.get('episode')||1), isVip=false, membershipResolved=false, adReady=false, adTimer=null, totalEpisodes=0, episodeRuntime=0, autoNextTimer=null, autoNextCountdown=null;
@@ -112,7 +87,7 @@
       $('serverNotice').hidden=false;
       frameWrap.classList.remove('is-loading');
       updateHealth('slow');
-      if(fallbackAttempts<SERVERS.length-1){fallbackAttempts++;setPlayerStatus('loading','Trying another server…',`${server.name} did not respond quickly. Switching automatically.`);setTimeout(()=>switchServer(currentServerIndex+1,false),900)}else{setPlayerStatus('error','All servers are responding slowly','Retry the current server or choose another server manually.');}
+      setPlayerStatus('error','Server is taking longer than expected', 'Server 1 is still selected. Retry it or wait a little longer.');
     },12000);
     $('episodeLabel').textContent=type==='tv'?`Season ${season} • Episode ${episode}`:'Movie';
     updateEpisodeNavigation();
@@ -238,11 +213,11 @@
     saveLastWatch();scheduleAutoNext();
   });
   $('fastestServerBtn').onclick=useFastestServer;
-  $('nextServerBtn').onclick=()=>switchServer(currentServerIndex+1,true);
+  $('nextServerBtn').onclick=()=>{fallbackAttempts=0;loadPlayer();toast('Retrying Server 1')};
   $('retryServerBtn').onclick=()=>{fallbackAttempts=0;loadPlayer()};
-  $('fallbackServerBtn').onclick=()=>switchServer(currentServerIndex+1,true);
+  $('fallbackServerBtn').onclick=()=>{fallbackAttempts=0;loadPlayer();toast('Retrying Server 1')};
   $('toolbarRetryBtn').onclick=()=>{fallbackAttempts=0;loadPlayer();toast('Retrying server')};
-  $('toolbarServerBtn').onclick=()=>switchServer(currentServerIndex+1,true);
+  if($('toolbarServerBtn'))$('toolbarServerBtn').onclick=()=>{fallbackAttempts=0;loadPlayer()};
   $('toolbarFullscreenBtn').onclick=enterFullscreenLandscape;
   ['mousemove','touchstart','pointerdown'].forEach(name=>frameWrap.addEventListener(name,showToolbar,{passive:true}));
   $('prevEpisodeBtn').onclick=()=>selectEpisode(episode-1,{showAd:false});
@@ -262,7 +237,7 @@
     const key=event.key.toLowerCase();
     if(key==='f'){event.preventDefault();enterFullscreenLandscape()}
     if(key==='r'){event.preventDefault();loadPlayer();toast('Player reloaded')}
-    if(key==='s'){event.preventDefault();switchServer(currentServerIndex+1,true)}
+    if(key==='s'){event.preventDefault();loadPlayer();toast('Retrying Server 1')}
     if(key==='n'&&type==='tv'){event.preventDefault();selectEpisode(episode+1,{showAd:false})}
     if(key==='p'&&type==='tv'){event.preventDefault();selectEpisode(episode-1,{showAd:false})}
   });

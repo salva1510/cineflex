@@ -1,0 +1,15 @@
+/* CineFlex ImageFlow 314.9 — poster loading polish */
+img.cf-image-ready {
+  opacity: 1;
+  transition: opacity 180ms ease-out;
+}
+img:not(.cf-image-ready):not(.cf-image-error) {
+  background: linear-gradient(135deg, #182231, #090d15);
+}
+img.cf-image-error {
+  object-fit: cover;
+  background: #101722;
+}
+@media (prefers-reduced-motion: reduce) {
+  img.cf-image-ready { transition: none; }
+}

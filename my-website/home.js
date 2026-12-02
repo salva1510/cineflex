@@ -950,29 +950,46 @@ window.addEventListener("load", () => {
 
 const lazyObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add("loaded");
-            lazyObserver.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        const img = entry.target;
+        lazyObserver.unobserve(img);
+        if (img.complete && img.naturalWidth > 0) img.classList.add("cf-image-ready");
     });
 }, {
-    threshold: 0.2
+    rootMargin: "420px 0px",
+    threshold: 0.01
 });
+
+const CF_POSTER_FALLBACK = "data:image/svg+xml," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 342 513"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#202a3a"/><stop offset="1" stop-color="#090d15"/></linearGradient></defs><rect width="342" height="513" fill="url(#g)"/><path d="M142 215h58v83h-58z" fill="#ffffff" opacity=".10" rx="8"/><text x="171" y="340" text-anchor="middle" fill="#ffffff" opacity=".72" font-family="Arial,sans-serif" font-size="19" font-weight="700">CINEFLEX</text></svg>'
+);
 
 function observeImages(root = document) {
     const images = [];
     if (root?.matches?.("img")) images.push(root);
     root?.querySelectorAll?.("img").forEach(img => images.push(img));
     images.forEach(img => {
-        if (img.dataset.cfLazyObserved === "1") return;
-        img.dataset.cfLazyObserved = "1";
+        if (img.dataset.cfImageManaged === "1") return;
+        img.dataset.cfImageManaged = "1";
         if (!img.hasAttribute("decoding")) img.decoding = "async";
-        if (!img.hasAttribute("loading") && !img.closest(".banner")) img.loading = "lazy";
+        if (!img.closest(".banner")) {
+            if (!img.hasAttribute("loading")) img.loading = "lazy";
+            if (!img.hasAttribute("fetchpriority")) img.fetchPriority = "low";
+        }
+        img.addEventListener("load", () => {
+            if (img.naturalWidth > 0) img.classList.add("cf-image-ready");
+        }, { once: true });
+        img.addEventListener("error", () => {
+            if (img.dataset.cfFallbackApplied === "1") return;
+            img.dataset.cfFallbackApplied = "1";
+            img.classList.add("cf-image-error");
+            img.src = CF_POSTER_FALLBACK;
+        });
+        if (img.complete && img.naturalWidth > 0) img.classList.add("cf-image-ready");
         lazyObserver.observe(img);
     });
 }
-setTimeout(() => observeImages(), 700);
-
+setTimeout(() => observeImages(), 500);
 function hideSkeleton() {
     document.querySelectorAll(".skeleton").forEach(el => {
         el.remove();

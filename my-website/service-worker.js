@@ -47,7 +47,9 @@ const CORE_ASSETS = [
   "/css/modules/ultimate-pro-pin3161.css",
   "/css/modules/ultimate-pro-history3162.css",
   "/css/modules/quick-jump3164.css",
-  "/js/modules/quick-jump3164.js",\n  "/css/modules/my-list-pro317.css",\n  "/js/modules/my-list-pro317.js",
+  "/js/modules/quick-jump3164.js",
+  "/css/modules/my-list-pro317.css",
+  "/js/modules/my-list-pro317.js",
   "/js/modules/ultimate-pro-history3162.js",
   "/profiles.js"
 ];

@@ -193,39 +193,62 @@ function cfRenderHomeFeeds(data) {
   if (korean.length) displayCards(korean, 'kdrama-list');
 }
 
+let cfHomeInitPromise = null;
+
 async function init() {
-  let cached = null;
+  if (cfHomeInitPromise) return cfHomeInitPromise;
+  cfHomeInitPromise = (async () => {
+    let cached = null;
+    try {
+      cached = JSON.parse(localStorage.getItem(CF_HOME_CACHE_KEY) || 'null');
+      if (cached?.data) cfRenderHomeFeeds(cached.data);
+    } catch (_) {}
+
+    updateContinueUI();
+    setupInfiniteScroll();
+    document.body.classList.add('cf-home-ready');
+
+    const runPersonalized = () => cfLoadPersonalizedRows().catch(error => console.warn('Personalized rows skipped:', error));
+    const schedulePersonalized = () => {
+      if ('requestIdleCallback' in window) requestIdleCallback(runPersonalized, { timeout: 2500 });
+      else setTimeout(runPersonalized, 900);
+    };
+
+    // Fresh cached feeds are already usable; avoid three repeat API calls.
+    const cacheAge = cached?.savedAt ? Date.now() - cached.savedAt : Infinity;
+    if (cached?.data && cacheAge >= 0 && cacheAge < CF_HOME_CACHE_MS) {
+      schedulePersonalized();
+      return;
+    }
+
+    const requests = [
+      cfFetchJson(`${BASE_URL}/trending/all/day?api_key=${API_KEY}`),
+      cfFetchJson(`${BASE_URL}/discover/movie?api_key=${API_KEY}&region=PH&with_origin_country=PH&sort_by=popularity.desc`),
+      cfFetchJson(`${BASE_URL}/discover/tv?api_key=${API_KEY}&with_original_language=ko&with_genres=18&sort_by=popularity.desc`)
+    ];
+    const [trendingResult, filipinoResult, koreanResult] = await Promise.allSettled(requests);
+    const fresh = {
+      trending: trendingResult.status === 'fulfilled' && Array.isArray(trendingResult.value.results) && trendingResult.value.results.length ? trendingResult.value.results : (cached?.data?.trending || []),
+      filipino: filipinoResult.status === 'fulfilled' && Array.isArray(filipinoResult.value.results) && filipinoResult.value.results.length ? filipinoResult.value.results : (cached?.data?.filipino || []),
+      korean: koreanResult.status === 'fulfilled' && Array.isArray(koreanResult.value.results) && koreanResult.value.results.length ? koreanResult.value.results : (cached?.data?.korean || [])
+    };
+
+    if (trendingResult.status === 'rejected') console.warn('Trending load failed:', trendingResult.reason);
+    if (filipinoResult.status === 'rejected') console.warn('Filipino titles load failed:', filipinoResult.reason);
+    if (koreanResult.status === 'rejected') console.warn('Korean titles load failed:', koreanResult.reason);
+
+    cfRenderHomeFeeds(fresh);
+    try {
+      localStorage.setItem(CF_HOME_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data: fresh }));
+    } catch (_) {}
+    schedulePersonalized();
+  })();
+
   try {
-    cached = JSON.parse(localStorage.getItem(CF_HOME_CACHE_KEY) || 'null');
-    if (cached?.data) cfRenderHomeFeeds(cached.data);
-  } catch (_) {}
-
-  updateContinueUI();
-  setupInfiniteScroll();
-  document.body.classList.add('cf-home-ready');
-
-  const requests = [
-    cfFetchJson(`${BASE_URL}/trending/all/day?api_key=${API_KEY}`),
-    cfFetchJson(`${BASE_URL}/discover/movie?api_key=${API_KEY}&region=PH&with_origin_country=PH&sort_by=popularity.desc`),
-    cfFetchJson(`${BASE_URL}/discover/tv?api_key=${API_KEY}&with_original_language=ko&with_genres=18&sort_by=popularity.desc`)
-  ];
-  const [trendingResult, filipinoResult, koreanResult] = await Promise.allSettled(requests);
-  const fresh = {
-    trending: trendingResult.status === 'fulfilled' ? (trendingResult.value.results || []) : (cached?.data?.trending || []),
-    filipino: filipinoResult.status === 'fulfilled' ? (filipinoResult.value.results || []) : (cached?.data?.filipino || []),
-    korean: koreanResult.status === 'fulfilled' ? (koreanResult.value.results || []) : (cached?.data?.korean || [])
-  };
-
-  if (trendingResult.status === 'rejected') console.warn('Trending load failed:', trendingResult.reason);
-  if (filipinoResult.status === 'rejected') console.warn('Filipino titles load failed:', filipinoResult.reason);
-  if (koreanResult.status === 'rejected') console.warn('Korean titles load failed:', koreanResult.reason);
-
-  cfRenderHomeFeeds(fresh);
-  try { localStorage.setItem(CF_HOME_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data: fresh })); } catch (_) {}
-
-  const runPersonalized = () => cfLoadPersonalizedRows().catch(error => console.warn('Personalized rows skipped:', error));
-  if ('requestIdleCallback' in window) requestIdleCallback(runPersonalized, { timeout: 2500 });
-  else setTimeout(runPersonalized, 900);
+    return await cfHomeInitPromise;
+  } finally {
+    cfHomeInitPromise = null;
+  }
 }
 
 

@@ -1,0 +1,36 @@
+/* CineFlex Smooth 314.5 — reduce first-render work and scroll jank */
+html { scroll-behavior: smooth; }
+body { -webkit-tap-highlight-color: transparent; }
+.content > .row,
+.cf-retention-pro,
+.cf312-hub,
+.cf-activity-box,
+.cf-achievement-box,
+.cf-comments-box,
+.cast-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+.scroller { overscroll-behavior-inline: contain; }
+.scroller .card,
+.cf-premium-card,
+.netFlix-item-container {
+  backface-visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+@media (max-width: 700px) {
+  body:not(.cf-tv-ui) .banner {
+    min-height: min(620px, 72svh) !important;
+    height: min(620px, 72svh) !important;
+  }
+  body:not(.cf-tv-ui) .scroller .card:hover {
+    transform: none !important;
+  }
+}

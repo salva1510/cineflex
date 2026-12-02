@@ -1,0 +1,14 @@
+/* CineFlex Mobile Player Pro 318.1 */
+.cf-mobile-player-dock{display:none}
+@media(max-width:800px), (pointer:coarse) and (max-width:1100px){
+ .cf-mobile-player-dock{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:90;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 12px 18px;padding:8px;border:1px solid #ffffff20;border-radius:17px;background:rgba(12,13,19,.94);box-shadow:0 10px 32px #0009;backdrop-filter:blur(16px)}
+ .cf-mobile-player-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;padding:7px 3px;border:1px solid #ffffff12;border-radius:11px;background:#ffffff09;color:#f4f4f5;font:750 10px/1.2 Inter,Arial,sans-serif}
+ .cf-mobile-player-dock button i{font-size:16px}
+ .cf-mobile-player-dock button span{white-space:nowrap}
+ .cf-mobile-player-dock .cf-mobile-player-primary{background:linear-gradient(135deg,#ed1b2f,#a80716);border-color:#ff5260;color:white}
+ .cf-mobile-player-dock button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+ #playerFrameWrap{scroll-margin-top:12px}
+ #watchFrame{touch-action:pan-x pan-y}
+}
+@media(max-width:380px){.cf-mobile-player-dock{gap:5px;margin-left:8px;margin-right:8px;padding:6px}.cf-mobile-player-dock button{font-size:9px;min-height:50px}}
+@media(prefers-reduced-motion:reduce){.cf-mobile-player-dock{scroll-behavior:auto}}

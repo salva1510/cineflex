@@ -6,8 +6,8 @@ function codeIn(code,list){return list.indexOf(code)>-1}
 function isTV(){
   var ua=navigator.userAgent||'';
   var tvUA=/Android TV|GoogleTV|SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|AFTB|AFTM|AFTS|HbbTV|Viera|Hisense|VIDAA|Roku|CrKey/i.test(ua);
-  var saved='off';
-  try{saved=localStorage.getItem('cineflex_tv_mode')||'off'}catch(_){}
+  var saved=null;
+  try{saved=localStorage.getItem('cineflex_tv_mode')}catch(_){}
   // Do not mistake touchscreen laptops, desktop PWAs, or large monitors for TVs.
   // A saved TV preference is restored only on an actual TV browser.
   if(saved==='off')return false;

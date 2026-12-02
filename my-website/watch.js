@@ -212,7 +212,7 @@
     setPlayerStatus('ready','','');updateHealth('online',serverLatency.get(server.id));showToolbar();
     saveLastWatch();scheduleAutoNext();
   });
-  $('fastestServerBtn').onclick=useFastestServer;
+  if($('fastestServerBtn'))$('fastestServerBtn').onclick=useFastestServer;
   $('nextServerBtn').onclick=()=>{fallbackAttempts=0;loadPlayer();toast('Retrying Server 1')};
   $('retryServerBtn').onclick=()=>{fallbackAttempts=0;loadPlayer()};
   $('fallbackServerBtn').onclick=()=>{fallbackAttempts=0;loadPlayer();toast('Retrying Server 1')};

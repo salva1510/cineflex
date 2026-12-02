@@ -4,10 +4,14 @@ var FOCUS='cf-tv-focus',lastFocus=null,enabled=false,backArmed=false;
 var KEYS={left:[37,21],up:[38,19],right:[39,22],down:[40,20],enter:[13,23,66],back:[8,27,461,10009,4]};
 function codeIn(code,list){return list.indexOf(code)>-1}
 function isTV(){
-  var saved=localStorage.getItem('cineflex_tv_mode');
-  if(saved==='on')return true;if(saved==='off')return false;
   var ua=navigator.userAgent||'';
-  return /Android TV|GoogleTV|SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|AFTB|AFTM|AFTS|HbbTV|Viera|Hisense|VIDAA|Roku|CrKey/i.test(ua)||(matchMedia('(min-width:1000px)').matches&&matchMedia('(pointer:coarse)').matches);
+  var tvUA=/Android TV|GoogleTV|SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|AFTB|AFTM|AFTS|HbbTV|Viera|Hisense|VIDAA|Roku|CrKey/i.test(ua);
+  var saved='off';
+  try{saved=localStorage.getItem('cineflex_tv_mode')||'off'}catch(_){}
+  // Do not mistake touchscreen laptops, desktop PWAs, or large monitors for TVs.
+  // A saved TV preference is restored only on an actual TV browser.
+  if(saved==='off')return false;
+  return tvUA;
 }
 function visible(el){
   if(!el||el.disabled||el.getAttribute('aria-hidden')==='true'||el.closest('[hidden]'))return false;

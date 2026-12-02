@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080c">
+<title>CineFlex TV Setup</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#e50914;--panel:#15151c;--muted:#a5a5b2}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0%,#351014 0,transparent 42%),#08080c;color:#fff;font-family:Inter,Arial,sans-serif;min-height:100vh}.wrap{width:min(1120px,92%);margin:auto;padding:30px 0 70px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:48px}.brand{font-weight:900;letter-spacing:.14em;color:#fff}.brand b{color:var(--red)}a,button{color:inherit}.back,.primary{border:1px solid #41414b;background:#191920;border-radius:12px;padding:13px 18px;text-decoration:none;font-weight:700}.hero{max-width:850px;margin-bottom:36px}.eyebrow{color:#ff6870;font-size:.78rem;letter-spacing:.2em;font-weight:800}.hero h1{font-size:clamp(2.5rem,7vw,5.2rem);line-height:.98;letter-spacing:-.06em;margin:14px 0}.hero p{font-size:clamp(1rem,2vw,1.2rem);line-height:1.7;color:#c5c5ce}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.primary{background:var(--red);border-color:var(--red)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:linear-gradient(145deg,#1b1b24,#101015);border:1px solid #30303a;border-radius:20px;padding:24px;min-height:205px}.card .tag{font-size:.72rem;color:#ff777d;font-weight:800;letter-spacing:.12em}.card h2{font-size:1.35rem;margin:10px 0}.card p,.card li{color:#c1c1cb;line-height:1.65}.card ol,.card ul{padding-left:20px}.notice{margin-top:20px;padding:20px;border-radius:16px;background:#201a10;border:1px solid #66502a;color:#f4dfb5;line-height:1.7}.small{font-size:.86rem;color:var(--muted)}.tv-status{display:inline-flex;align-items:center;gap:9px;border:1px solid #33333d;border-radius:999px;padding:9px 13px;color:#d7d7df;font-size:.82rem;margin-top:8px}.dot{width:8px;height:8px;border-radius:50%;background:#888}.dot.yes{background:#37d67a;box-shadow:0 0 12px #37d67a}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:4px}@media(max-width:700px){.grid{grid-template-columns:1fr}.top{margin-bottom:34px}.card{min-height:0}.wrap{padding-top:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="brand" href="index.html" aria-label="CineFlex home">CINE<b>FLEX</b></a><a class="back" href="index.html">← Back to CineFlex</a></header>
+<section class="hero">
+<div class="eyebrow">BIG SCREEN. BETTER EXPERIENCE.</div>
+<h1>Your CineFlex TV experience starts here.</h1>
+<p>Use CineFlex on the big screen with a TV remote. The website automatically enables its TV navigation on supported TV browsers. Installation options depend on your TV brand and operating system.</p>
+<div class="actions"><a class="primary" href="index.html">Open CineFlex</a><button class="back" id="tvMode" type="button">Enable TV Remote Mode</button></div>
+<div class="tv-status"><span class="dot" id="statusDot"></span><span id="statusText">Checking TV compatibility…</span></div>
+</section>
+<section class="grid">
+<article class="card"><div class="tag">ANDROID TV / GOOGLE TV</div><h2>Install as an app</h2><ol><li>Open the TV browser and visit <b>www.cineflex.online</b>.</li><li>Open the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>, if shown.</li><li>Launch CineFlex from the TV home screen. Use the remote arrows and OK/Select.</li></ol><p class="small">Some TV browsers do not offer PWA installation. In that case, use the browser shortcut or a compatible Android TV app wrapper when one is officially provided.</p></article>
+<article class="card"><div class="tag">SAMSUNG SMART TV</div><h2>Tizen browser option</h2><ol><li>Open Samsung Internet or the TV web browser, if available.</li><li>Visit <b>www.cineflex.online</b>.</li><li>Bookmark the page or add it to the browser home/quick-access screen if your model supports it.</li></ol><p class="small">Samsung Tizen does not install Android APK files. A native Tizen app requires a separate Tizen build and publishing/signing process.</p></article>
+<article class="card"><div class="tag">LG SMART TV</div><h2>webOS browser option</h2><ol><li>Open the LG TV web browser.</li><li>Visit <b>www.cineflex.online</b>.</li><li>Add a bookmark or browser shortcut if available on your model.</li></ol><p class="small">LG webOS uses a different app format from Android. Native webOS installation requires a separate webOS app package.</p></article>
+<article class="card"><div class="tag">ROKU / VIDAA / OLDER TV</div><h2>Use a connected device</h2><p>If the built-in browser is missing or cannot play the site reliably, connect a supported streaming device or laptop using HDMI. You can also cast from a compatible phone/browser when the TV supports casting.</p><p class="small">Older Smart TVs may not support modern web features, current video codecs, or app installation.</p></article>
+</section>
+<div class="notice"><b>Compatibility note:</b> There is no single install file that works on every Smart TV. Android/Google TV, Samsung Tizen, LG webOS, Roku and VIDAA use different app platforms. CineFlex can provide a responsive TV web experience now; true native apps for each platform need separate builds and device testing.</div>
+<p class="small" style="margin-top:24px">Tip: For the best experience, use a recent TV browser, a stable internet connection, and a TV remote with directional arrows and OK/Select.</p>
+</div>
+<script>
+(function(){
+ const ua=navigator.userAgent||'';
+ const isTV=/Android TV|GoogleTV|SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|AFTB|AFTM|AFTS|HbbTV|Viera|Hisense|VIDAA|Roku/i.test(ua);
+ const dot=document.getElementById('statusDot'),label=document.getElementById('statusText');
+ dot.classList.toggle('yes',isTV);label.textContent=isTV?'TV browser detected — remote navigation is available.':'No TV browser detected — you can still open CineFlex or use this guide on your TV.';
+ document.getElementById('tvMode').addEventListener('click',function(){
+   try{localStorage.setItem('cineflex_tv_mode','on')}catch(e){}
+   label.textContent='TV Remote Mode enabled. Open CineFlex and navigate using the remote.';
+   dot.classList.add('yes');
+   if(window.opener){window.opener.CineFlexTV?.enable()}
+ });
+})();
+</script>
+</body>
+</html>

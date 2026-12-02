@@ -22,7 +22,7 @@
   const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)};
   const statusPanel=$('playerV4Status');
   function setPlayerStatus(mode,title,text){if(!statusPanel)return;statusPanel.classList.toggle('is-hidden',mode==='ready');statusPanel.classList.toggle('is-error',mode==='error');$('playerV4StatusTitle').textContent=title;$('playerV4StatusText').textContent=text;}
-  function updateHealth(state,latency){const dot=$('playerHealthDot');dot.className='player-health-dot '+(state||'');$('playerHealthLabel').textContent=state==='online'?'Server connected':state==='slow'?'Server is slow':state==='offline'?'Server unavailable':'Preparing player';$('playerLatencyLabel').textContent=Number.isFinite(latency)?`Response time: ${latency} ms`:'Response time: —';}
+  function updateHealth(state,latency){const dot=$('playerHealthDot');dot.className='player-health-dot '+(state||'');$('playerHealthLabel').textContent=state==='online'?'Player page loaded':state==='slow'?'Player is taking longer':state==='offline'?'Server unavailable':'Preparing player';$('playerLatencyLabel').textContent=Number.isFinite(latency)?`Page load: ${latency} ms`:'Page load: —';}
   function showToolbar(){frameWrap.classList.add('user-active');clearTimeout(toolbarHideTimer);toolbarHideTimer=setTimeout(()=>frameWrap.classList.remove('user-active'),3200);}
   function playerUrl(server=SERVERS[currentServerIndex]){return type==='tv'?server.tv(id,season,episode):server.movie(id)}
   function renderServers(){
@@ -148,18 +148,53 @@
   }
   function setPlan(vip){membershipResolved=true;isVip=vip;const b=$('planBadge');b.textContent=vip?'VIP • AD-FREE':'FREE MEMBER';b.classList.toggle('vip',vip);$('accessFact').textContent=vip?'VIP • 100% ad-free':'Free • Sponsored playback';setAdTimer()}
   async function membership(user){try{const d=await db.collection('users').doc(user.uid).collection('membership').doc('status').get();const x=d.exists?d.data():{};const exp=Number(x.expiresAtMs||0);setPlan(x.active!==false&&(x.plan==='vip'||x.vip===true)&&(x.lifetime===true||!exp||exp>Date.now()))}catch(e){membershipResolved=false;console.warn('VIP status unavailable; episode ad skipped.',e)}}
+  const WATCH_CACHE_KEY='cineflex_watch_data_v1',WATCH_CACHE_TTL=20*60*1000;
+  function readWatchCache(key){try{const entry=JSON.parse(sessionStorage.getItem(WATCH_CACHE_KEY)||'{}')[key];return entry&&Date.now()-entry.savedAt<WATCH_CACHE_TTL?entry.data:null}catch(e){return null}}
+  function writeWatchCache(key,data){try{const cache=JSON.parse(sessionStorage.getItem(WATCH_CACHE_KEY)||'{}');cache[key]={savedAt:Date.now(),data};Object.keys(cache).sort((a,b)=>cache[b].savedAt-cache[a].savedAt).slice(12).forEach(k=>delete cache[k]);sessionStorage.setItem(WATCH_CACHE_KEY,JSON.stringify(cache))}catch(e){}}
+  async function watchApi(path,{signal,cache=true}={}){
+    const key=path;if(cache){const hit=readWatchCache(key);if(hit)return hit}
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000),abort=()=>controller.abort();signal?.addEventListener('abort',abort,{once:true});
+    try{const response=await fetch(`${BASE}/${path}`,{signal:controller.signal});if(!response.ok)throw new Error(`TMDB HTTP ${response.status}`);const data=await response.json();if(cache)writeWatchCache(key,data);return data}
+    finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
+  }
+  let episodeRequestController=null,episodeRequestSequence=0;
   async function loadData(){
     if(!id){location.href='index.html';return}
+    const detailsPath=`${type}/${id}?api_key=${API_KEY}`;
+    const recommendationPath=`${type}/${id}/recommendations?api_key=${API_KEY}`;
     try{
-      const [d,r]=await Promise.all([fetch(`${BASE}/${type}/${id}?api_key=${API_KEY}`).then(x=>x.json()),fetch(`${BASE}/${type}/${id}/recommendations?api_key=${API_KEY}`).then(x=>x.json())]);
-      const title=d.title||d.name||q.get('title')||'CineFlex';saveLastWatch();document.title=`${title} • CineFlex`;$('watchTitle').textContent=title;$('infoTitle').textContent=title;$('overview').textContent=d.overview||'Enjoy this title on CineFlex.';$('typeFact').textContent=type==='tv'?'TV Series':'Movie';
-      const bg=d.backdrop_path||q.get('backdrop')||d.poster_path||q.get('poster');if(bg)$('watchBackdrop').style.backgroundImage=`url(https://image.tmdb.org/t/p/original${bg})`;
-      $('recommendGrid').innerHTML=(r.results||[]).filter(x=>x.backdrop_path||x.poster_path).slice(0,10).map(x=>`<article class="recommend-card" data-id="${x.id}" data-type="${x.media_type||type}"><img loading="lazy" src="${IMG}${x.backdrop_path||x.poster_path}"><div><h3>${x.title||x.name}</h3><p>${(x.release_date||x.first_air_date||'').slice(0,4)||'Recommended'}</p></div></article>`).join('');
-      document.querySelectorAll('.recommend-card').forEach(c=>c.onclick=()=>location.href=`watch.html?id=${c.dataset.id}&type=${c.dataset.type==='tv'?'tv':'movie'}`);
-      if(type==='tv'){ $('episodesSection').hidden=false; const sel=$('seasonSelect');sel.innerHTML=(d.seasons||[]).filter(s=>s.season_number>0).map(s=>`<option value="${s.season_number}" ${s.season_number===season?'selected':''}>Season ${s.season_number}</option>`).join('');sel.onchange=()=>{season=Number(sel.value);episode=1;updateWatchUrl();loadEpisodes();loadPlayer()};loadEpisodes(); }
-    }catch(e){$('overview').textContent='Unable to load title details right now.'}
+      const d=await watchApi(detailsPath);
+      const title=d.title||d.name||q.get('title')||'CineFlex';saveLastWatch();document.title=`${title} • CineFlex`;
+      $('watchTitle').textContent=title;$('infoTitle').textContent=title;$('overview').textContent=d.overview||'Enjoy this title on CineFlex.';$('typeFact').textContent=type==='tv'?'TV Series':'Movie';
+      const bg=d.backdrop_path||q.get('backdrop')||d.poster_path||q.get('poster');if(bg)$('watchBackdrop').style.backgroundImage=`url(https://image.tmdb.org/t/p/w1280${bg})`;
+      if(type==='tv'){
+        $('episodesSection').hidden=false;const sel=$('seasonSelect');
+        sel.innerHTML=(d.seasons||[]).filter(x=>x.season_number>0).map(x=>`<option value="${x.season_number}" ${Number(x.season_number)===season?'selected':''}>Season ${x.season_number}</option>`).join('');
+        sel.onchange=()=>{season=Number(sel.value)||1;episode=1;updateWatchUrl();loadEpisodes();loadPlayer()};
+        loadEpisodes();
+      }
+      // Recommendations are non-critical: never delay title details or player startup.
+      watchApi(recommendationPath).then(r=>{
+        const items=(r.results||[]).filter(x=>x.backdrop_path||x.poster_path).slice(0,10);
+        $('recommendGrid').innerHTML=items.map(x=>`<article class="recommend-card" data-id="${Number(x.id)}" data-type="${x.media_type||type}"><img loading="lazy" decoding="async" src="${IMG}${x.backdrop_path||x.poster_path}" alt=""><div><h3>${String(x.title||x.name||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</h3><p>${(x.release_date||x.first_air_date||'').slice(0,4)||'Recommended'}</p></div></article>`).join('')||'<p>No recommendations available.</p>';
+        document.querySelectorAll('.recommend-card').forEach(c=>c.onclick=()=>location.href=`watch.html?id=${encodeURIComponent(c.dataset.id)}&type=${c.dataset.type==='tv'?'tv':'movie'}`);
+      }).catch(e=>console.warn('Watch recommendations unavailable:',e));
+    }catch(e){console.warn('Watch details unavailable:',e);$('overview').textContent='Unable to load title details right now. Please refresh and try again.'}
   }
-  async function loadEpisodes(){try{const d=await fetch(`${BASE}/tv/${id}/season/${season}?api_key=${API_KEY}`).then(x=>x.json());const episodes=d.episodes||[];totalEpisodes=episodes.length;episodeRuntime=Number((episodes.find(e=>Number(e.episode_number)===episode)||{}).runtime||0);$('episodeGrid').innerHTML=episodes.map(e=>`<article class="episode-card ${Number(e.episode_number)===episode?'active':''}" tabindex="0" role="button" data-episode="${e.episode_number}"><img loading="lazy" src="${e.still_path?IMG+e.still_path:'icon-512.png'}"><div><h3>Episode ${e.episode_number}${e.name?' • '+e.name:''}</h3><p>${e.runtime?e.runtime+' min':'Play episode'}</p></div></article>`).join('');document.querySelectorAll('.episode-card').forEach(c=>{const open=()=>selectEpisode(Number(c.dataset.episode));c.onclick=open;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}});updateEpisodeNavigation()}catch(e){totalEpisodes=0;updateEpisodeNavigation();$('episodeGrid').innerHTML='<p>Episodes unavailable.</p>'}}
+  async function loadEpisodes(){
+    if(episodeRequestController)episodeRequestController.abort();
+    const controller=new AbortController(),sequence=++episodeRequestSequence;episodeRequestController=controller;
+    $('episodeGrid').innerHTML='<p class="cf-episode-loading">Loading episodes…</p>';
+    try{
+      const d=await watchApi(`tv/${id}/season/${season}?api_key=${API_KEY}`,{signal:controller.signal});
+      if(sequence!==episodeRequestSequence||controller.signal.aborted)return;
+      const episodes=d.episodes||[];totalEpisodes=episodes.length;
+      episodeRuntime=Number((episodes.find(e=>Number(e.episode_number)===episode)||{}).runtime||0);
+      $('episodeGrid').innerHTML=episodes.map(e=>`<article class="episode-card ${Number(e.episode_number)===episode?'active':''}" tabindex="0" role="button" data-episode="${Number(e.episode_number)}"><img loading="lazy" decoding="async" src="${e.still_path?IMG+e.still_path:'icon-512.png'}" alt=""><div><h3>Episode ${Number(e.episode_number)}${e.name?' • '+String(e.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])):''}</h3><p>${e.runtime?Number(e.runtime)+' min':'Play episode'}</p></div></article>`).join('')||'<p>No episodes available for this season.</p>';
+      document.querySelectorAll('.episode-card').forEach(c=>{const open=()=>selectEpisode(Number(c.dataset.episode));c.onclick=open;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}});
+      updateEpisodeNavigation();
+    }catch(e){if(e.name!=='AbortError'&&sequence===episodeRequestSequence){totalEpisodes=0;updateEpisodeNavigation();$('episodeGrid').innerHTML='<p>Episodes unavailable. Please try again.</p>'}}
+  }{try{const d=await fetch(`${BASE}/tv/${id}/season/${season}?api_key=${API_KEY}`).then(x=>x.json());const episodes=d.episodes||[];totalEpisodes=episodes.length;episodeRuntime=Number((episodes.find(e=>Number(e.episode_number)===episode)||{}).runtime||0);$('episodeGrid').innerHTML=episodes.map(e=>`<article class="episode-card ${Number(e.episode_number)===episode?'active':''}" tabindex="0" role="button" data-episode="${e.episode_number}"><img loading="lazy" src="${e.still_path?IMG+e.still_path:'icon-512.png'}"><div><h3>Episode ${e.episode_number}${e.name?' • '+e.name:''}</h3><p>${e.runtime?e.runtime+' min':'Play episode'}</p></div></article>`).join('');document.querySelectorAll('.episode-card').forEach(c=>{const open=()=>selectEpisode(Number(c.dataset.episode));c.onclick=open;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}});updateEpisodeNavigation()}catch(e){totalEpisodes=0;updateEpisodeNavigation();$('episodeGrid').innerHTML='<p>Episodes unavailable.</p>'}}
   async function lockLandscape(){
     if(screen.orientation && typeof screen.orientation.lock==='function'){
       try{await screen.orientation.lock('landscape')}catch(e){}
@@ -204,6 +239,7 @@
     if(frame.src==='about:blank')return;
     clearTimeout(serverLoadTimer);
     const server=SERVERS[currentServerIndex];
+    // An iframe load confirms navigation only; it cannot verify that the video stream is playing.
     serverState.set(server.id,'online');
     const latency=Math.max(1,Math.round(performance.now()-serverStartedAt));serverLatency.set(server.id,latency);saveLatency();fallbackAttempts=0;
     renderServers();

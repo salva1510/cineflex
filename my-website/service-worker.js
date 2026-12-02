@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-318.1-mobile-player";
+const CACHE_NAME = "cineflex-318.2-offline-hub";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -13,6 +13,8 @@ const CORE_ASSETS = [
   "/auth.js",
   "/firebase.js",
   "/profiles.css",
+  "/js/modules/offline-hub3182.js",
+  "/css/modules/offline-hub3182.css",
   "/profiles.js",
   "/js/modules/account-experience2503.js",
   "/js/modules/cineflex-premium308.js",

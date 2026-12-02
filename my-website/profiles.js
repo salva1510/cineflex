@@ -355,7 +355,7 @@
     $("saveProfileBtn").textContent = profile ? "Save Changes" : "Create Profile";
     $("newProfileName").value = profile?.name || "";
     if ($("profilePin")) $("profilePin").value = "";
-    if ($("profilePinHint")) $("profilePinHint").textContent = profile?.pinHash ? "May PIN na ang profile. Maglagay ng bago para palitan; iwanang blanko para panatilihin." : "Optional. 4–6 digits para i-lock ang profile at protektahan ang Kids profile.");
+    if ($("profilePinHint")) $("profilePinHint").textContent = profile?.pinHash ? "May PIN na ang profile. Maglagay ng bago para palitan; iwanang blanko para panatilihin." : "Optional. 4–6 digits para i-lock ang profile at protektahan ang Kids profile.";
     $("kidsProfile").checked = !!profile?.kids;
     if ($("defaultProfile")) $("defaultProfile").checked = profile ? (profile.id === state.defaultProfileId || !!profile.isDefault) : false;
     $("kidsBadgePreview").classList.toggle("hidden", !$("kidsProfile").checked);

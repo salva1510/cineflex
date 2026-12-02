@@ -54,7 +54,8 @@
             <div class="selected-avatar-wrap"><img id="selectedAvatarPreview" class="selected-avatar" alt="Selected avatar"><span id="kidsBadgePreview" class="kids-badge-preview hidden">KIDS</span></div>
             <div class="profile-fields"><input type="text" id="newProfileName" placeholder="Profile name" maxlength="20" autocomplete="off"><label class="kids-option"><input type="checkbox" id="kidsProfile"><span>Kids Profile</span></label><label class="kids-option"><input type="checkbox" id="defaultProfile"><span>Default Profile</span></label></div>
           </div>
-          <div class="profile-pin-field"><label for="profilePin">Profile Lock / Parent PIN</label><input id="profilePin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="6" pattern="[0-9]{4,6}" placeholder="4–6 digit PIN"><small id="profilePinHint">Optional. 4–6 digits para i-lock ang profile at protektahan ang Kids profile.</small></div>\n          <div class="avatar-title">Choose avatar</div>
+          <div class="profile-pin-field"><label for="profilePin">Profile Lock / Parent PIN</label><input id="profilePin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="6" pattern="[0-9]{4,6}" placeholder="4–6 digit PIN"><small id="profilePinHint">Optional. 4–6 digits para i-lock ang profile at protektahan ang Kids profile.</small></div>
+          <div class="avatar-title">Choose avatar</div>
           <div id="avatarPicker" class="avatar-picker"></div>
           <div class="modal-buttons"><button class="cf-profile-btn ghost" onclick="closeAddProfile()">Cancel</button><button class="cf-profile-btn" onclick="saveProfile()" id="saveProfileBtn">Create Profile</button></div>
         </div>
@@ -352,7 +353,9 @@
     state.selectedAvatar = profile?.avatar || DEFAULT_AVATARS[Math.min(state.profiles.length, DEFAULT_AVATARS.length - 1)];
     $("profileModalTitle").textContent = profile ? "Edit Profile" : "Add Profile";
     $("saveProfileBtn").textContent = profile ? "Save Changes" : "Create Profile";
-    $("newProfileName").value = profile?.name || "";\n    if ($("profilePin")) $("profilePin").value = "";\n    if ($("profilePinHint")) $("profilePinHint").textContent = profile?.pinHash ? "May PIN na ang profile. Maglagay ng bago para palitan; iwanang blanko para panatilihin." : "Optional. 4–6 digits para i-lock ang profile at protektahan ang Kids profile.");
+    $("newProfileName").value = profile?.name || "";
+    if ($("profilePin")) $("profilePin").value = "";
+    if ($("profilePinHint")) $("profilePinHint").textContent = profile?.pinHash ? "May PIN na ang profile. Maglagay ng bago para palitan; iwanang blanko para panatilihin." : "Optional. 4–6 digits para i-lock ang profile at protektahan ang Kids profile.");
     $("kidsProfile").checked = !!profile?.kids;
     if ($("defaultProfile")) $("defaultProfile").checked = profile ? (profile.id === state.defaultProfileId || !!profile.isDefault) : false;
     $("kidsBadgePreview").classList.toggle("hidden", !$("kidsProfile").checked);
@@ -403,7 +406,11 @@
       const ref = await collectionRef(true);
       if (!ref) return;
       const makeDefault = !!$("defaultProfile")?.checked;
-      const pinValue = ($("profilePin")?.value || "").trim();\n      if (pinValue && !/^\\d{4,6}$/.test(pinValue)) return toast("Ang Profile PIN ay dapat 4–6 digits.");\n      const payload = { name, avatar: state.selectedAvatar, kids: !!$("kidsProfile")?.checked, updatedAt: Date.now(), isDefault: makeDefault };\n      if (pinValue) payload.pinHash = await hashProfilePin(pinValue);\n      else if (state.editingId) { const existing = state.profiles.find(p => p.id === state.editingId); if (existing?.pinHash) payload.pinHash = existing.pinHash; }
+      const pinValue = ($("profilePin")?.value || "").trim();
+      if (pinValue && !/^\\d{4,6}$/.test(pinValue)) return toast("Ang Profile PIN ay dapat 4–6 digits.");
+      const payload = { name, avatar: state.selectedAvatar, kids: !!$("kidsProfile")?.checked, updatedAt: Date.now(), isDefault: makeDefault };
+      if (pinValue) payload.pinHash = await hashProfilePin(pinValue);
+      else if (state.editingId) { const existing = state.profiles.find(p => p.id === state.editingId); if (existing?.pinHash) payload.pinHash = existing.pinHash; }
       if (makeDefault) {
         const snap = await ref.get();
         const jobs = [];

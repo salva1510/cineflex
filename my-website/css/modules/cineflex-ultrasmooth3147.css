@@ -1,0 +1,66 @@
+/* CineFlex Ultra Smooth 314.7 — low-jank rows, touch scrolling and card rendering */
+:root { --cf-motion-fast: 150ms; }
+html { scroll-behavior: smooth; }
+body:not(.cf-tv-ui) .scroller,
+body:not(.cf-tv-ui) .cf-top10-scroller,
+body:not(.cf-tv-ui) .cast-scroller,
+body:not(.cf-tv-ui) .episode-list-container {
+  display:flex;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  scroll-snap-type:x proximity;
+  scrollbar-width:none;
+  touch-action:pan-x pan-y;
+}
+body:not(.cf-tv-ui) .scroller::-webkit-scrollbar,
+body:not(.cf-tv-ui) .cf-top10-scroller::-webkit-scrollbar,
+body:not(.cf-tv-ui) .cast-scroller::-webkit-scrollbar { display:none; }
+body:not(.cf-tv-ui) .scroller > .card,
+body:not(.cf-tv-ui) .cf-top10-scroller > *,
+body:not(.cf-tv-ui) .cast-scroller > * {
+  flex:0 0 auto;
+  scroll-snap-align:start;
+  contain:layout paint;
+}
+body:not(.cf-tv-ui) .scroller .card,
+body:not(.cf-tv-ui) .cf-top10-scroller > * {
+  transition:transform var(--cf-motion-fast) ease, border-color var(--cf-motion-fast) ease !important;
+  box-shadow:0 5px 14px rgba(0,0,0,.2) !important;
+}
+body:not(.cf-tv-ui) .scroller .card:hover,
+body:not(.cf-tv-ui) .cf-top10-scroller > *:hover {
+  transform:translate3d(0,-3px,0) !important;
+  box-shadow:0 9px 20px rgba(0,0,0,.3) !important;
+}
+body:not(.cf-tv-ui) .scroller .card img,
+body:not(.cf-tv-ui) .cf-top10-scroller img {
+  transform:translateZ(0);
+  backface-visibility:hidden;
+}
+body:not(.cf-tv-ui) .content > .row {
+  content-visibility:auto;
+  contain-intrinsic-size:auto 360px;
+}
+body:not(.cf-tv-ui) button,
+body:not(.cf-tv-ui) a {
+  -webkit-tap-highlight-color:transparent;
+}
+@media (hover:none), (pointer:coarse) {
+  body:not(.cf-tv-ui) .scroller .card:hover,
+  body:not(.cf-tv-ui) .cf-top10-scroller > *:hover {
+    transform:none !important;
+    box-shadow:0 5px 14px rgba(0,0,0,.2) !important;
+  }
+}
+@media (max-width:760px) {
+  body:not(.cf-tv-ui) .scroller,
+  body:not(.cf-tv-ui) .cf-top10-scroller { scroll-snap-type:x mandatory; }
+  body:not(.cf-tv-ui) .scroller > .card,
+  body:not(.cf-tv-ui) .cf-top10-scroller > * { scroll-snap-stop:normal; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto !important; }
+  body:not(.cf-tv-ui) .scroller .card,
+  body:not(.cf-tv-ui) .cf-top10-scroller > * { transition:none !important; }
+}

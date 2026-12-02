@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-318.0-mobile-pro";
+const CACHE_NAME = "cineflex-318.1-mobile-player";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -50,7 +50,7 @@ const CORE_ASSETS = [
   "/js/modules/quick-jump3164.js",
   "/css/modules/my-list-pro317.css",
   "/css/modules/mobile-pro318.css",
-  "/js/modules/mobile-pro318.js",
+  "/js/modules/mobile-pro318.js",\n  "/css/modules/mobile-player-pro3181.css",\n  "/js/modules/mobile-player-pro3181.js",
   "/js/modules/my-list-pro317.js",
   "/js/modules/ultimate-pro-history3162.js",
   "/profiles.js"

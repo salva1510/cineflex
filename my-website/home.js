@@ -23,7 +23,7 @@
 
 const API_KEY = "742aa17a327005b91fb6602054523286";
 const BASE_URL = "https://api.themoviedb.org/3";
-const IMG_URL = "https://image.tmdb.org/t/p/w500";
+const IMG_URL = "https://image.tmdb.org/t/p/w342";
 
 // --- PLAYERS DOMAINS ---
 const PEACHIFY_URL = "https://peachify.pro";
@@ -318,7 +318,7 @@ function setBanner(item) {
   const bTitle = document.getElementById("banner-title");
   const bDesc = document.getElementById("banner-desc");
   if (!banner || !item) return;
-  banner.style.backgroundImage = `linear-gradient(to top, var(--bg) 5%, transparent 60%), url(https://image.tmdb.org/t/p/original${item.backdrop_path})`;
+  banner.style.backgroundImage = `linear-gradient(to top, var(--bg) 5%, transparent 60%), url(https://image.tmdb.org/t/p/w780${item.backdrop_path})`;
   if (bTitle) bTitle.innerText = item.title || item.name;
   const heroStatus = document.getElementById("cf-hero-status-text");
   if (heroStatus) heroStatus.textContent = `${item.media_type === "tv" || item.name ? "Series" : "Movie"} • ${Number(item.vote_average || 0).toFixed(1)} rating`;
@@ -959,12 +959,19 @@ const lazyObserver = new IntersectionObserver(entries => {
     threshold: 0.2
 });
 
-function observeImages() {
-    document.querySelectorAll("img").forEach(img => {
+function observeImages(root = document) {
+    const images = [];
+    if (root?.matches?.("img")) images.push(root);
+    root?.querySelectorAll?.("img").forEach(img => images.push(img));
+    images.forEach(img => {
+        if (img.dataset.cfLazyObserved === "1") return;
+        img.dataset.cfLazyObserved = "1";
+        if (!img.hasAttribute("decoding")) img.decoding = "async";
+        if (!img.hasAttribute("loading") && !img.closest(".banner")) img.loading = "lazy";
         lazyObserver.observe(img);
     });
 }
-setTimeout(observeImages, 1500);
+setTimeout(() => observeImages(), 700);
 
 function hideSkeleton() {
     document.querySelectorAll(".skeleton").forEach(el => {
@@ -1019,8 +1026,10 @@ document.addEventListener("keydown", (e) => {
     }
 });
 
-const bodyObserver = new MutationObserver(() => {
-    observeImages();
+const bodyObserver = new MutationObserver(records => {
+    records.forEach(record => record.addedNodes.forEach(node => {
+        if (node.nodeType === 1) observeImages(node);
+    }));
 });
 
 bodyObserver.observe(document.body, {
@@ -1053,7 +1062,7 @@ function preloadBanner() {
     if (!next.backdrop_path) return;
 
     const img = new Image();
-    img.src = `https://image.tmdb.org/t/p/original${next.backdrop_path}`;
+    img.src = `https://image.tmdb.org/t/p/w780${next.backdrop_path}`;
 }
 
 setInterval(() => {

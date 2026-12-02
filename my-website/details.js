@@ -95,6 +95,6 @@ $('playBtn').onclick=()=>{const ad=window.CineFlexPlayAds?.trigger('play-now')||
 $('trailerBtn').onclick=trailer;$('listBtn').onclick=toggleList;
 $('closeTrailer').onclick=()=>{$('trailerModal').hidden=true;$('trailerFrame').src='';trailerController?.abort();document.body.style.overflow=''};
 $('trailerModal').onclick=e=>{if(e.target===$('trailerModal'))$('closeTrailer').click()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){episodeController?.abort();trailerController?.abort()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){trailerController?.abort()}});
 init();
 })();

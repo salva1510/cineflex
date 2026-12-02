@@ -61,3 +61,11 @@
 #toolbarServerBtn{display:none!important}
 #fallbackServerBtn{display:none!important}
 @media(max-width:760px){.server-panel{grid-template-columns:1fr;gap:10px}.server-btn{width:100%}}
+
+/* CineFlex Player Pro 315.3: responsive loading, focus and touch polish */
+.cf-episode-loading{min-height:110px;display:grid;place-items:center;color:#c9c9d1;font-size:13px}
+.episode-card img,.recommend-card img{display:block;background:linear-gradient(110deg,#15151b 8%,#25252d 18%,#15151b 33%);background-size:200% 100%}
+.episode-card,.recommend-card{contain:layout paint;content-visibility:auto;contain-intrinsic-size:240px 190px}
+.episode-card:focus-visible,.recommend-card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(hover:none){.episode-card:hover,.recommend-card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.episode-card,.recommend-card,.toast,.player-v4-status{transition:none!important}.player-v4-spinner{animation:none!important}}

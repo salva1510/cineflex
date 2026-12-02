@@ -50,7 +50,9 @@ const CORE_ASSETS = [
   "/js/modules/quick-jump3164.js",
   "/css/modules/my-list-pro317.css",
   "/css/modules/mobile-pro318.css",
-  "/js/modules/mobile-pro318.js",\n  "/css/modules/mobile-player-pro3181.css",\n  "/js/modules/mobile-player-pro3181.js",
+  "/js/modules/mobile-pro318.js",
+  "/css/modules/mobile-player-pro3181.css",
+  "/js/modules/mobile-player-pro3181.js",
   "/js/modules/my-list-pro317.js",
   "/js/modules/ultimate-pro-history3162.js",
   "/profiles.js"

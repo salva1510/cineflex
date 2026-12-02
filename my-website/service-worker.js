@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-316.0-ultimate-pro";
+const CACHE_NAME = "cineflex-316.1-profile-pin";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -43,7 +43,7 @@ const CORE_ASSETS = [
   "/css/modules/cineflex-smart-tv-watch3156.css",
   "/js/modules/tv-universal313.js",
   "/js/modules/ultimate-pro-sync316.js",
-  "/css/modules/ultimate-pro-sync316.css"
+  "/css/modules/ultimate-pro-sync316.css",\n  "/css/modules/ultimate-pro-pin3161.css",\n  "/profiles.js"
 ];
 
 self.addEventListener("message", event => {

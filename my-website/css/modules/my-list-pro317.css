@@ -9,3 +9,8 @@
 .cf-mylist-empty{grid-column:1/-1;text-align:center;padding:70px 20px;color:#9ca3af}.cf-mylist-empty i{font-size:36px;color:#e50914}.cf-mylist-empty h3{color:#fff;margin:14px 0 6px}.cf-mylist-empty p{font-size:13px}
 @media(max-width:650px){.cf-mylist-pro-controls{grid-template-columns:1fr 1fr}.cf-mylist-search{grid-column:1/-1}#search-results:has(.cf-mylist-card){grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:9px}.cf-mylist-card{gap:8px;padding:8px}.cf-mylist-card>img{width:48px;height:70px;flex-basis:48px}.cf-mylist-card-info b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.cf-mylist-card{transition:none}}
+
+.cf-mylist-backup-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.cf-mylist-backup-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff0b;color:#e7eaf0;font:750 11px Inter,Arial,sans-serif;cursor:pointer;transition:background .18s,border-color .18s}
+.cf-mylist-backup-actions button:hover,.cf-mylist-backup-actions button:focus-visible{background:#e5091426;border-color:#e50914;outline:none}
+@media(max-width:600px){.cf-mylist-backup-actions button{flex:1}}

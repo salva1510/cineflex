@@ -66,31 +66,53 @@ let currentViewAllPage = 1;
 let currentViewAllUrl = "";
 let isFetchingViewAll = false;
 
-// --- PWA REGISTRATION & INSTALLATION ENGINE ---
+// --- CINEFLEX AUTOMATIC PWA UPDATE ENGINE ---
 let deferredPrompt;
-
 if ('serviceWorker' in navigator) {
+  let cineflexUpdateReloading = false;
+  let cineflexHadController = !!navigator.serviceWorker.controller;
+  const reloadForWorkerUpdate = () => {
+    if (!cineflexHadController || cineflexUpdateReloading) return;
+    cineflexUpdateReloading = true;
+    // One controlled reload after the newly downloaded worker takes control.
+    window.location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', reloadForWorkerUpdate);
+
   window.addEventListener('load', async () => {
     try {
-      const reg = await navigator.serviceWorker.register('/service-worker.js?v=300.1', {
+      const reg = await navigator.serviceWorker.register('/service-worker.js?v=316.3', {
         updateViaCache: 'none'
       });
-      await reg.update();
-      console.log('CineFlex Service Worker ready:', reg.scope);
+      console.log('CineFlex auto-update enabled:', reg.scope);
+      const checkForUpdate = () => reg.update().catch(error =>
+        console.warn('CineFlex update check deferred:', error)
+      );
 
-      // Activate a newly installed worker without trapping users in a reload loop.
-      if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-      reg.addEventListener('updatefound', () => {
-        const worker = reg.installing;
+      // Check immediately, then whenever users return, plus a low-frequency background check.
+      await checkForUpdate();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkForUpdate();
+      });
+      window.addEventListener('focus', checkForUpdate);
+      window.setInterval(() => {
+        if (document.visibilityState === 'visible') checkForUpdate();
+      }, 30 * 60 * 1000);
+
+      const activateWhenReady = worker => {
         if (!worker) return;
         worker.addEventListener('statechange', () => {
           if (worker.state === 'installed' && navigator.serviceWorker.controller) {
             worker.postMessage({ type: 'SKIP_WAITING' });
           }
         });
-      });
+      };
+      if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      reg.addEventListener('updatefound', () => activateWhenReady(reg.installing));
+      // Preserve first-install behavior; reload only when replacing an existing controller.
+      cineflexHadController = !!navigator.serviceWorker.controller;
     } catch (err) {
-      console.error('Service Worker registration failed:', err);
+      console.error('CineFlex automatic update registration failed:', err);
     }
   }, { once: true });
 }

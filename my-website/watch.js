@@ -194,7 +194,7 @@
       document.querySelectorAll('.episode-card').forEach(c=>{const open=()=>selectEpisode(Number(c.dataset.episode));c.onclick=open;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}});
       updateEpisodeNavigation();
     }catch(e){if(e.name!=='AbortError'&&sequence===episodeRequestSequence){totalEpisodes=0;updateEpisodeNavigation();$('episodeGrid').innerHTML='<p>Episodes unavailable. Please try again.</p>'}}
-  }{try{const d=await fetch(`${BASE}/tv/${id}/season/${season}?api_key=${API_KEY}`).then(x=>x.json());const episodes=d.episodes||[];totalEpisodes=episodes.length;episodeRuntime=Number((episodes.find(e=>Number(e.episode_number)===episode)||{}).runtime||0);$('episodeGrid').innerHTML=episodes.map(e=>`<article class="episode-card ${Number(e.episode_number)===episode?'active':''}" tabindex="0" role="button" data-episode="${e.episode_number}"><img loading="lazy" src="${e.still_path?IMG+e.still_path:'icon-512.png'}"><div><h3>Episode ${e.episode_number}${e.name?' • '+e.name:''}</h3><p>${e.runtime?e.runtime+' min':'Play episode'}</p></div></article>`).join('');document.querySelectorAll('.episode-card').forEach(c=>{const open=()=>selectEpisode(Number(c.dataset.episode));c.onclick=open;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}});updateEpisodeNavigation()}catch(e){totalEpisodes=0;updateEpisodeNavigation();$('episodeGrid').innerHTML='<p>Episodes unavailable.</p>'}}
+  }
   async function lockLandscape(){
     if(screen.orientation && typeof screen.orientation.lock==='function'){
       try{await screen.orientation.lock('landscape')}catch(e){}

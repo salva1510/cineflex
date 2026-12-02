@@ -1,0 +1,14 @@
+/* CineFlex Mobile Pro 318.0 */
+.cf-mobile-install{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2100;display:flex;align-items:center;gap:11px;max-width:560px;margin:0 auto;padding:12px;border:1px solid rgba(255,255,255,.16);border-radius:17px;background:linear-gradient(135deg,rgba(30,31,40,.97),rgba(12,13,18,.98));color:#fff;box-shadow:0 14px 40px #000a;backdrop-filter:blur(18px)}
+.cf-mobile-install-mark,.cf-mobile-guide-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#f21d32,#9e0714);color:#fff;font-size:19px}
+.cf-mobile-install-copy{display:grid;gap:4px;min-width:0;flex:1}.cf-mobile-install-copy b{font-size:13px}.cf-mobile-install-copy span{font-size:10px;color:#b9bdc8;line-height:1.35}
+.cf-mobile-install-action{min-height:38px;padding:0 13px;border:0;border-radius:10px;background:#e50914;color:#fff;font-size:12px;font-weight:850;white-space:nowrap}
+.cf-mobile-install-close,.cf-mobile-guide-close{width:30px;height:30px;border:0;border-radius:50%;background:#ffffff12;color:#fff;font-size:21px;line-height:1}
+.cf-mobile-guide-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.76);backdrop-filter:blur(9px)}
+.cf-mobile-guide{position:relative;width:min(100%,430px);padding:27px 23px 22px;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(145deg,#20212b,#0d0e13);color:#fff;box-shadow:0 24px 80px #000b}
+.cf-mobile-guide-close{position:absolute;right:14px;top:14px}.cf-mobile-guide-icon{width:50px;height:50px;font-size:22px;margin-bottom:17px}
+.cf-mobile-guide h2{font-size:21px;line-height:1.2;margin:0 35px 17px 0}.cf-mobile-guide ol{padding-left:22px;margin:0;display:grid;gap:12px;color:#e1e3e9;font-size:14px;line-height:1.5}.cf-mobile-guide li::marker{color:#f04452;font-weight:900}.cf-mobile-guide b{color:#fff}
+.cf-mobile-note{margin:16px 0 0;padding:12px;border-radius:11px;background:#ffffff0b;color:#b9bdc8;font-size:12px;line-height:1.5}
+.cf-mobile-guide-done{width:100%;min-height:46px;margin-top:22px;border:0;border-radius:12px;background:#e50914;color:#fff;font-size:14px;font-weight:850}
+@media(max-width:380px){.cf-mobile-install{gap:8px;padding:10px}.cf-mobile-install-mark{width:36px;height:36px;flex-basis:36px}.cf-mobile-install-copy b{font-size:12px}.cf-mobile-install-copy span{font-size:9px}.cf-mobile-install-action{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.cf-mobile-install,.cf-mobile-guide-backdrop{scroll-behavior:auto}}

@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-316.2-watch-history";
+const CACHE_NAME = "cineflex-316.3-auto-update";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 

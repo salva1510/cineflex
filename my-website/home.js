@@ -81,7 +81,7 @@ if ('serviceWorker' in navigator) {
 
   window.addEventListener('load', async () => {
     try {
-      const reg = await navigator.serviceWorker.register('/service-worker.js?v=318.2', {
+      const reg = await navigator.serviceWorker.register('/service-worker.js?v=319.0', {
         updateViaCache: 'none'
       });
       console.log('CineFlex auto-update enabled:', reg.scope);

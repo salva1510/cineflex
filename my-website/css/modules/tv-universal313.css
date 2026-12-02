@@ -41,3 +41,18 @@ body.cf-tv-ui .cf-tv-help{position:fixed;right:26px;bottom:22px;z-index:10000;ba
 body.cf-tv-ui .cf-tv-help kbd{background:#292930;border:1px solid #5b5b66;border-radius:6px;padding:3px 7px;color:#fff;margin:0 2px}
 @media(max-height:700px){body.cf-tv-ui .bottom-nav{min-height:410px!important}body.cf-tv-ui .bottom-nav .nav-item{min-height:62px!important}.cf-tv-help{display:none!important}}
 @media(max-width:900px){body.cf-tv-ui main{padding-left:112px!important}.cf-tv-help{display:none!important}}
+
+
+/* 315.5: keep the TV rail compact and prevent inherited desktop nav sizing */
+body.cf-tv-ui .bottom-nav{
+  box-sizing:border-box!important;
+  flex:0 0 102px!important;
+  max-width:102px!important;
+  min-width:102px!important;
+  align-items:stretch!important;
+}
+body.cf-tv-ui .bottom-nav .nav-item{
+  flex:0 0 78px!important;
+  width:100%!important;
+  max-width:100%!important;
+}

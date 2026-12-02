@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-315.4-tv-install";
+const CACHE_NAME = "cineflex-315.6-smart-tv-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -39,6 +39,8 @@ const CORE_ASSETS = [
   "/css/modules/retention-pro311.css",
   "/js/modules/retention-pro311.js",
   "/css/modules/tv-universal313.css",
+  "/css/modules/cineflex-smart-tv-pro3156.css",
+  "/css/modules/cineflex-smart-tv-watch3156.css",
   "/js/modules/tv-universal313.js"
 ];
 

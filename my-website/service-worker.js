@@ -41,7 +41,9 @@ const CORE_ASSETS = [
   "/css/modules/tv-universal313.css",
   "/css/modules/cineflex-smart-tv-pro3156.css",
   "/css/modules/cineflex-smart-tv-watch3156.css",
-  "/js/modules/tv-universal313.js",\n  "/js/modules/ultimate-pro-sync316.js",\n  "/css/modules/ultimate-pro-sync316.css"
+  "/js/modules/tv-universal313.js",
+  "/js/modules/ultimate-pro-sync316.js",
+  "/css/modules/ultimate-pro-sync316.css"
 ];
 
 self.addEventListener("message", event => {

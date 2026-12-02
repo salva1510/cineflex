@@ -1,0 +1,13 @@
+/* CineFlex Smart Search Pro 321.0 */
+.cf-smart-search-tools{padding:16px 2px 18px;color:#fff}
+.cf-ss-head{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px;color:#9ca3af;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.cf-ss-head button{border:0;background:transparent;color:#f87171;font-size:11px;font-weight:800;cursor:pointer}
+.cf-ss-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}
+.cf-ss-chips button{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.055);color:#e5e7eb;font-size:12px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.cf-ss-chips button:hover,.cf-ss-chips button:focus-visible{background:rgba(229,9,20,.2);border-color:#e50914;transform:translateY(-1px);outline:none}
+.cf-ss-empty{margin:0 0 14px;color:#737b89;font-size:12px}
+.cf-ss-trending-head{margin-top:18px}
+.cf-ss-voice{width:42px;height:42px;flex:0 0 42px;margin-left:8px;border:1px solid rgba(255,255,255,.15);border-radius:50%;background:#242424;color:#fff;cursor:pointer}
+.cf-ss-voice:hover,.cf-ss-voice.listening{background:#e50914;border-color:#e50914;box-shadow:0 0 0 5px rgba(229,9,20,.15)}
+@media(max-width:600px){.cf-smart-search-tools{padding:12px 0}.cf-ss-chips{gap:6px}.cf-ss-chips button{padding:8px 10px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.cf-ss-chips button{transition:none}}

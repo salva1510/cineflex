@@ -1682,7 +1682,7 @@ function cfScrollTop10(direction) {
   function preloadHero(index){
     if(!Array.isArray(window.trendingItems || trendingItems) || !trendingItems.length) return;
     const item = trendingItems[index % trendingItems.length];
-    if(item?.backdrop_path){ const img = new Image(); img.src = `https://image.tmdb.org/t/p/original${item.backdrop_path}`; }
+    if(item?.backdrop_path){ const img = new Image(); img.src = `https://image.tmdb.org/t/p/w780${item.backdrop_path}`; }
   }
   function drawHeroDots(){
     const holder = document.getElementById('cf-hero-dots');

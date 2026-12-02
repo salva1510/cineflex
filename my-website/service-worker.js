@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-317.0-my-list-pro";
+const CACHE_NAME = "cineflex-317.1-my-list-backup";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 

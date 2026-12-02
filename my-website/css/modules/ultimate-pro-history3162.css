@@ -1,0 +1,16 @@
+/* CineFlex Ultimate Pro 316.2 — Recently Watched shelf */
+.cf-ultimate-history{position:relative;z-index:3;margin:0 auto 34px;padding:0 clamp(16px,4vw,56px);max-width:1800px;color:#fff}
+.cf-ultimate-history-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 14px}
+.cf-ultimate-history-head span{display:block;color:#e50914;font-size:.68rem;font-weight:900;letter-spacing:.18em;margin-bottom:5px}
+.cf-ultimate-history-head h2{font-size:clamp(1.2rem,2vw,1.65rem);line-height:1.1;margin:0;font-weight:850}
+.cf-ultimate-history-head>small{color:#92929b;font-size:.78rem}
+.cf-ultimate-history-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(116px,13%);gap:12px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;padding:3px 2px 12px;scrollbar-width:thin}
+.cf-ultimate-history-card{display:block;min-width:0;overflow:hidden;border-radius:11px;background:#17171d;color:#fff;text-decoration:none;scroll-snap-align:start;outline-offset:4px;transition:transform .2s ease,border-color .2s ease;border:1px solid #ffffff12}
+.cf-ultimate-history-card:focus-visible{outline:3px solid #e50914}
+.cf-ultimate-history-card:hover{transform:translateY(-4px);border-color:#e50914}
+.cf-ultimate-history-card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#222}
+.cf-ultimate-history-info{display:grid;gap:4px;padding:9px 10px 11px}
+.cf-ultimate-history-info b{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-ultimate-history-info small{font-size:.66rem;color:#a7a7b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.cf-ultimate-history{padding:0 16px;margin-bottom:25px}.cf-ultimate-history-row{grid-auto-columns:minmax(108px,31%);gap:9px}.cf-ultimate-history-head>small{font-size:.68rem}}
+@media(prefers-reduced-motion:reduce){.cf-ultimate-history-card{transition:none}}

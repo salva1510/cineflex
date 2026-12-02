@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-317.2-smart-tv-remote";
+const CACHE_NAME = "cineflex-318.0-mobile-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -48,7 +48,7 @@ const CORE_ASSETS = [
   "/css/modules/ultimate-pro-history3162.css",
   "/css/modules/quick-jump3164.css",
   "/js/modules/quick-jump3164.js",
-  "/css/modules/my-list-pro317.css",
+  "/css/modules/my-list-pro317.css",\n  "/css/modules/mobile-pro318.css",\n  "/js/modules/mobile-pro318.js",
   "/js/modules/my-list-pro317.js",
   "/js/modules/ultimate-pro-history3162.js",
   "/profiles.js"

@@ -1,5 +1,5 @@
-const CACHE_NAME = "cineflex-313.0-universal-tv";
-const PAGE_CACHE = "cineflex-311.0-retention-pro";
+const CACHE_NAME = "cineflex-314.6-smooth-home";
+const PAGE_CACHE = "cineflex-314.6-smooth-home";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
 // Keep install light. Optional hubs and large modules are cached only after use.

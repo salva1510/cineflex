@@ -54,7 +54,7 @@
             <div class="selected-avatar-wrap"><img id="selectedAvatarPreview" class="selected-avatar" alt="Selected avatar"><span id="kidsBadgePreview" class="kids-badge-preview hidden">KIDS</span></div>
             <div class="profile-fields"><input type="text" id="newProfileName" placeholder="Profile name" maxlength="20" autocomplete="off"><label class="kids-option"><input type="checkbox" id="kidsProfile"><span>Kids Profile</span></label><label class="kids-option"><input type="checkbox" id="defaultProfile"><span>Default Profile</span></label></div>
           </div>
-          <div class="avatar-title">Choose avatar</div>
+          <div class="profile-pin-field"><label for="profilePin">Profile Lock / Parent PIN</label><input id="profilePin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="6" pattern="[0-9]{4,6}" placeholder="4–6 digit PIN"><small id="profilePinHint">Optional. 4–6 digits para i-lock ang profile at protektahan ang Kids profile.</small></div>\n          <div class="avatar-title">Choose avatar</div>
           <div id="avatarPicker" class="avatar-picker"></div>
           <div class="modal-buttons"><button class="cf-profile-btn ghost" onclick="closeAddProfile()">Cancel</button><button class="cf-profile-btn" onclick="saveProfile()" id="saveProfileBtn">Create Profile</button></div>
         </div>
@@ -282,7 +282,37 @@
     selector.style.display = "flex";
   }
 
+  async function hashProfilePin(pin) {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    const salt = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+    const data = new TextEncoder().encode(salt + ":" + pin);
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+    return salt + ":" + hash;
+  }
+
+  async function verifyProfilePin(pin, stored) {
+    try {
+      const [salt, expected] = String(stored || "").split(":");
+      if (!salt || !expected) return false;
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pin));
+      const actual = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+      return actual === expected;
+    } catch (_) { return false; }
+  }
+
   async function selectProfile(id, silent) {
+    const targetProfile = state.profiles.find(profile => profile.id === id);
+    if (!targetProfile) return;
+    if (targetProfile.pinHash) {
+      const enteredPin = window.prompt("Enter 4–6 digit Profile PIN to continue:");
+      if (enteredPin === null) return;
+      if (!/^\\d{4,6}$/.test(enteredPin) || !(await verifyProfilePin(enteredPin, targetProfile.pinHash))) {
+        toast("Incorrect Profile PIN.");
+        return;
+      }
+    }
     const previousProfileId = localStorage.getItem("cineflex_profile") || "";
     const isActualSwitch = previousProfileId !== id;
 
@@ -322,7 +352,7 @@
     state.selectedAvatar = profile?.avatar || DEFAULT_AVATARS[Math.min(state.profiles.length, DEFAULT_AVATARS.length - 1)];
     $("profileModalTitle").textContent = profile ? "Edit Profile" : "Add Profile";
     $("saveProfileBtn").textContent = profile ? "Save Changes" : "Create Profile";
-    $("newProfileName").value = profile?.name || "";
+    $("newProfileName").value = profile?.name || "";\n    if ($("profilePin")) $("profilePin").value = "";\n    if ($("profilePinHint")) $("profilePinHint").textContent = profile?.pinHash ? "May PIN na ang profile. Maglagay ng bago para palitan; iwanang blanko para panatilihin." : "Optional. 4–6 digits para i-lock ang profile at protektahan ang Kids profile.");
     $("kidsProfile").checked = !!profile?.kids;
     if ($("defaultProfile")) $("defaultProfile").checked = profile ? (profile.id === state.defaultProfileId || !!profile.isDefault) : false;
     $("kidsBadgePreview").classList.toggle("hidden", !$("kidsProfile").checked);
@@ -373,7 +403,7 @@
       const ref = await collectionRef(true);
       if (!ref) return;
       const makeDefault = !!$("defaultProfile")?.checked;
-      const payload = { name, avatar: state.selectedAvatar, kids: !!$("kidsProfile")?.checked, updatedAt: Date.now(), isDefault: makeDefault };
+      const pinValue = ($("profilePin")?.value || "").trim();\n      if (pinValue && !/^\\d{4,6}$/.test(pinValue)) return toast("Ang Profile PIN ay dapat 4–6 digits.");\n      const payload = { name, avatar: state.selectedAvatar, kids: !!$("kidsProfile")?.checked, updatedAt: Date.now(), isDefault: makeDefault };\n      if (pinValue) payload.pinHash = await hashProfilePin(pinValue);\n      else if (state.editingId) { const existing = state.profiles.find(p => p.id === state.editingId); if (existing?.pinHash) payload.pinHash = existing.pinHash; }
       if (makeDefault) {
         const snap = await ref.get();
         const jobs = [];

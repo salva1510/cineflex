@@ -538,17 +538,84 @@ function triggerDownload() {
     window.open(downloadUrl, '_blank');
 }
 
-const processSearch = async (q) => {
+let cfSearchTimer = null;
+let cfSearchController = null;
+let cfSearchSequence = 0;
+const CF_SEARCH_CACHE_KEY = 'cineflex_search_cache_v1';
+const CF_SEARCH_CACHE_TTL = 10 * 60 * 1000;
+
+function cfReadSearchCache(query) {
+    try {
+        const cache = JSON.parse(sessionStorage.getItem(CF_SEARCH_CACHE_KEY) || '{}');
+        const entry = cache[query];
+        return entry && Date.now() - entry.savedAt < CF_SEARCH_CACHE_TTL && Array.isArray(entry.results) ? entry.results : null;
+    } catch (_) { return null; }
+}
+
+function cfWriteSearchCache(query, results) {
+    try {
+        const cache = JSON.parse(sessionStorage.getItem(CF_SEARCH_CACHE_KEY) || '{}');
+        cache[query] = { savedAt: Date.now(), results };
+        const keys = Object.keys(cache).sort((a,b) => (cache[b].savedAt || 0) - (cache[a].savedAt || 0));
+        keys.slice(20).forEach(key => delete cache[key]);
+        sessionStorage.setItem(CF_SEARCH_CACHE_KEY, JSON.stringify(cache));
+    } catch (_) {}
+}
+
+function cfRenderSearchResults(font, results) {
+    const items = (Array.isArray(results) ? results : []).filter(item => item?.poster_path && item.media_type !== 'person');
+    if (!items.length) {
+        font.innerHTML = '<div class="cf-search-state" role="status">Walang nahanap na resulta. Subukan ang ibang title.</div>';
+        return;
+    }
+    font.innerHTML = items.slice(0, 30).map(item => {
+        const title = item.title || item.name || 'Untitled';
+        return `<div class="search-card" tabindex="0" onclick='showDetails(${JSON.stringify(item).replace(/'/g, "&apos;")})'>
+            <img src="${IMG_URL}${item.poster_path}" loading="lazy" decoding="async" alt="">
+            <p>${cfEscapeHtml(title)}</p>
+        </div>`;
+    }).join('');
+}
+
+const processSearch = (q) => {
     const font = document.getElementById("search-results");
     if (!font) return;
-    if (q.length < 2) { font.innerHTML = ""; return; }
-    try {
-        const res = await fetch(`${BASE_URL}/search/multi?api_key=${API_KEY}&query=${q}`).then(r => r.json());
-        font.innerHTML = res.results.filter(i => i.poster_path).map(item => `
-            <div class="search-card" tabindex="0" onclick='showDetails(${JSON.stringify(item).replace(/'/g, "&apos;")})'>
-                <img src="${IMG_URL}${item.poster_path}"><p>${item.title || item.name}</p>
-            </div>`).join('');
-    } catch (err) { console.error(err); }
+    const query = String(q || '').trim().replace(/\\s+/g, ' ');
+    clearTimeout(cfSearchTimer);
+    const sequence = ++cfSearchSequence;
+    if (cfSearchController) {
+        cfSearchController.abort();
+        cfSearchController = null;
+    }
+    if (query.length < 2) {
+        font.innerHTML = query ? '<div class="cf-search-state" role="status">Mag-type pa ng kahit 2 characters.</div>' : '';
+        return;
+    }
+
+    const cachedResults = cfReadSearchCache(query.toLowerCase());
+    if (cachedResults) cfRenderSearchResults(font, cachedResults);
+    else font.innerHTML = '<div class="cf-search-state" role="status">Searching CineFlex…</div>';
+
+    cfSearchTimer = setTimeout(async () => {
+        const controller = new AbortController();
+        cfSearchController = controller;
+        try {
+            const url = `${BASE_URL}/search/multi?api_key=${API_KEY}&query=${encodeURIComponent(query)}&include_adult=false`;
+            const response = await fetch(url, { signal: controller.signal });
+            if (!response.ok) throw new Error(`Search HTTP ${response.status}`);
+            const data = await response.json();
+            if (sequence !== cfSearchSequence || controller.signal.aborted) return;
+            const results = Array.isArray(data.results) ? data.results : [];
+            cfWriteSearchCache(query.toLowerCase(), results);
+            cfRenderSearchResults(font, results);
+        } catch (error) {
+            if (error.name === 'AbortError' || sequence !== cfSearchSequence) return;
+            console.warn('CineFlex search unavailable:', error);
+            font.innerHTML = '<div class="cf-search-state" role="status">Hindi makapag-search ngayon. Subukan muli.</div>';
+        } finally {
+            if (cfSearchController === controller) cfSearchController = null;
+        }
+    }, 280);
 };
 
 function setupSeasonSelector(series) {

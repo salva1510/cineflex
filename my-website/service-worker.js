@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-349.0-smart-learning-conflict-recovery-pro";
+const CACHE_NAME = "cineflex-350.0-recommendation-learning-health-monitor-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -33,7 +33,7 @@ const CORE_ASSETS = [
   "/js/modules/movie-concierge327.js",
   "/js/modules/my-list-cloud329.js",
   "/js/modules/profile-sync330.js",
-  "/js/modules/recommendation-sync343.js",
+  "/js/modules/recommendation-sync343.js",\n  "/js/modules/recommendation-health350.js",
   "/js/modules/recommendation-analytics344.js",
   "/js/modules/recommendation-insights345.js",
   "/js/modules/catalog-browser.js",
@@ -54,7 +54,7 @@ const CORE_ASSETS = [
   "/css/modules/mobile-experience322.css",
   "/css/modules/smart-search321.css",
   "/css/modules/ai-taste-engine320.css",
-  "/css/modules/recommendation-analytics344.css",
+  "/css/modules/recommendation-analytics344.css",\n  "/css/modules/recommendation-health350.css",
   "/css/modules/recommendation-insights345.css",
   "/profiles.js",
   "/js/modules/account-experience2503.js",

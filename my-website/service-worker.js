@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-328.0-advanced-watch-sync";
+const CACHE_NAME = "cineflex-329.0-my-list-cloud-sync";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -25,6 +25,7 @@ const CORE_ASSETS = [
   "/js/modules/adaptive-device325.js",
   "/js/modules/data-saver326.js",
   "/js/modules/movie-concierge327.js",
+  "/js/modules/my-list-cloud329.js",
   "/css/modules/movie-concierge327.css",
   "/css/modules/data-saver326.css",
   "/css/modules/adaptive-device325.css",

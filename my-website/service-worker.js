@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-322.0-mobile-experience";
+const CACHE_NAME = "cineflex-323.0-mobile-watch";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -20,6 +20,8 @@ const CORE_ASSETS = [
   "/js/modules/ai-taste-engine320.js",
   "/js/modules/smart-search321.js",
   "/js/modules/mobile-experience322.js",
+  "/js/modules/mobile-watch323.js",
+  "/css/modules/mobile-watch323.css",
   "/css/modules/mobile-experience322.css",
   "/css/modules/smart-search321.css",
   "/css/modules/ai-taste-engine320.css",

@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-332.0-anime-profile-themes";
+const CACHE_NAME = "cineflex-333.0-continue-watching-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -27,6 +27,8 @@ const CORE_ASSETS = [
   "/js/modules/movie-concierge327.js",
   "/js/modules/my-list-cloud329.js",
   "/js/modules/profile-sync330.js",
+  "/js/modules/continue-manager333.js",
+  "/css/modules/continue-manager333.css",
   "/css/modules/movie-concierge327.css",
   "/css/modules/data-saver326.css",
   "/css/modules/adaptive-device325.css",

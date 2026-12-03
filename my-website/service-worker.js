@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-351.0-cross-device-sync-diagnostics-pro";
+const CACHE_NAME = "cineflex-352.0-new-movie-push-notifications-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -147,6 +147,44 @@ async function staleWhileRevalidate(request) {
   }).catch(() => null);
   return cached || (await network) || Response.error();
 }
+
+
+/* Build 352.0 — background Web Push notifications */
+self.addEventListener("push", event => {
+  event.waitUntil((async () => {
+    let payload = {};
+    try { payload = event.data ? event.data.json() : {}; }
+    catch (_) { payload = { notification: { body: event.data?.text() || "May bagong content sa CineFlex." } }; }
+    const data = payload.data || {};
+    const notification = payload.notification || {};
+    const title = notification.title || data.title || "CineFlex — New Movies";
+    const options = {
+      body: notification.body || data.body || "May bagong movie o series na sa CineFlex. Tingnan na!",
+      icon: notification.icon || "/icon-192.png",
+      badge: notification.badge || "/icon-192.png",
+      tag: data.tag || data.movieKey || "cineflex-new-content",
+      renotify: false,
+      data: { url: data.url || notification.click_action || "/index.html" }
+    };
+    await self.registration.showNotification(title, options);
+  })());
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/index.html", self.location.origin);
+  if (target.origin !== self.location.origin) target.href = self.location.origin + "/index.html";
+  event.waitUntil((async () => {
+    const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of clientsList) {
+      if (client.url.startsWith(self.location.origin) && "focus" in client) {
+        await client.navigate(target.href);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target.href);
+  })());
+});
 
 self.addEventListener("fetch", event => {
   const request = event.request;

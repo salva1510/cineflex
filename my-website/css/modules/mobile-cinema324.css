@@ -1,0 +1,27 @@
+/* CineFlex Mobile Cinema Focus 324.0 */
+.cf324-cinema-toggle{display:none}
+@media(max-width:760px){
+ .cf324-cinema-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 12px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:linear-gradient(135deg,#e50914,#990711);color:#fff;font:800 11px Inter,Arial,sans-serif;white-space:nowrap;box-shadow:0 6px 18px #0006}
+ .cf324-cinema-toggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
+ body.cf324-cinema-focus{background:#000}
+ body.cf324-cinema-focus .watch-header,
+ body.cf324-cinema-focus .watch-info,
+ body.cf324-cinema-focus .more-section{display:none!important}
+ body.cf324-cinema-focus .watch-shell{width:100%;max-width:none;padding:0 0 calc(18px + env(safe-area-inset-bottom))}
+ body.cf324-cinema-focus .player-card{border:0;border-radius:0;box-shadow:none;background:#000}
+ body.cf324-cinema-focus .player-head{align-items:center;padding:10px 12px;background:#09090c}
+ body.cf324-cinema-focus .player-head h1{font-size:15px;line-height:1.25;margin-top:3px}
+ body.cf324-cinema-focus .player-head .eyebrow{font-size:8px}
+ body.cf324-cinema-focus .episode-label{font-size:10px;margin-top:3px}
+ body.cf324-cinema-focus .live-pill,
+ body.cf324-cinema-focus .server-panel,
+ body.cf324-cinema-focus .player-v4-toolbar{display:none!important}
+ body.cf324-cinema-focus .player-frame-wrap{width:100%;aspect-ratio:16/9;border-radius:0}
+ body.cf324-cinema-focus .player-actions{padding:10px 12px;background:#08080b}
+ body.cf324-cinema-focus .player-actions button{min-height:42px}
+ body.cf324-cinema-focus .cf-mobile-player-dock{position:sticky;bottom:calc(4px + env(safe-area-inset-bottom));margin-top:8px}
+ body.cf324-cinema-focus #episodesSection{margin:10px 8px 0;border-radius:14px}
+ body.cf324-cinema-focus .episode-nav{border-radius:0 0 14px 14px}
+ body.cf324-cinema-focus .cf323-jump-player{bottom:calc(90px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.cf324-cinema-toggle{transition:none}}

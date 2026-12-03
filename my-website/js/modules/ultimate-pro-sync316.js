@@ -24,6 +24,22 @@
     if (!user || !db || !id) return null;
     return db.collection('users').doc(user.uid).collection('profiles').doc(id);
   }
+  function itemKey(x, historyMode=false) {
+    if (!x || !x.id || !['movie','tv'].includes(x.type)) return '';
+    return historyMode
+      ? [x.type,String(x.id),Number(x.season||1),Number(x.episode||1)].join(':')
+      : [x.type,String(x.id)].join(':');
+  }
+  function mergeWatchLists(remote, incoming, limit, historyMode=false) {
+    const map = new Map();
+    [...(Array.isArray(remote)?remote:[]), ...(Array.isArray(incoming)?incoming:[])].forEach(x => {
+      const key=itemKey(x,historyMode);
+      if (!key) return;
+      const prev=map.get(key);
+      if (!prev || Number(x.updatedAt||0)>=Number(prev.updatedAt||0)) map.set(key,{...prev,...x});
+    });
+    return [...map.values()].sort((a,b)=>Number(b.updatedAt||0)-Number(a.updatedAt||0)).slice(0,limit);
+  }
   async function syncCurrent() {
     const item = currentWatch();
     if (!item) return false;
@@ -32,16 +48,31 @@
     try {
       const ref = await profileRef();
       if (!ref) return false;
-      const snap = await ref.get();
-      if (!snap.exists) return false;
-      const data = snap.data() || {};
-      const continueWatching = [item,...(Array.isArray(data.continueWatching)?data.continueWatching:[]).filter(x=>!(String(x.id)===item.id&&x.type===item.type))].slice(0,MAX_CONTINUE);
-      const history = [item,...(Array.isArray(data.history)?data.history:[]).filter(x=>!(String(x.id)===item.id&&x.type===item.type&&Number(x.season||1)===item.season&&Number(x.episode||1)===item.episode))].slice(0,MAX_HISTORY);
-      await ref.set({continueWatching,history,lastWatchedAt:item.updatedAt,ultimateSyncUpdatedAt:item.updatedAt},{merge:true});
+      const db=window.db;
+      if (typeof db.runTransaction === 'function') {
+        await db.runTransaction(async tx => {
+          const snap=await tx.get(ref);
+          if (!snap.exists) throw new Error('Profile document does not exist');
+          const data=snap.data()||{};
+          const continueWatching=mergeWatchLists(data.continueWatching,[item],MAX_CONTINUE,false);
+          const history=mergeWatchLists(data.history,[item],MAX_HISTORY,true);
+          tx.set(ref,{continueWatching,history,lastWatchedAt:Math.max(Number(data.lastWatchedAt||0),item.updatedAt),ultimateSyncUpdatedAt:item.updatedAt},{merge:true});
+        });
+      } else {
+        const snap=await ref.get();
+        if (!snap.exists) return false;
+        const data=snap.data()||{};
+        await ref.set({
+          continueWatching:mergeWatchLists(data.continueWatching,[item],MAX_CONTINUE,false),
+          history:mergeWatchLists(data.history,[item],MAX_HISTORY,true),
+          lastWatchedAt:Math.max(Number(data.lastWatchedAt||0),item.updatedAt),
+          ultimateSyncUpdatedAt:item.updatedAt
+        },{merge:true});
+      }
       lastFingerprint=fingerprint; syncCurrent.lastSavedAt=Date.now();
       window.dispatchEvent(new CustomEvent('cineflex:watch-synced',{detail:item}));
       return true;
-    } catch(error) { console.warn('[CineFlex] Cloud watch sync unavailable:',error); return false; }
+    } catch(error) { console.warn('[CineFlex] Cloud watch sync unavailable; will retry:',error); return false; }
   }
   function watchUrl(item) {
     const p=new URLSearchParams({id:String(item.id),type:item.type,title:item.title||''});
@@ -63,7 +94,16 @@
       items.slice(0,8).forEach(async item=>{try{const r=await fetch('https://api.themoviedb.org/3/'+item.type+'/'+encodeURIComponent(item.id)+'?api_key=742aa17a327005b91fb6602054523286');if(!r.ok)return;const d=await r.json();if(!d.poster_path||token!==renderToken)return;const card=[...section.querySelectorAll('.cf-ultimate-continue-card')].find(a=>{const p=new URL(a.href).searchParams;return p.get('id')===String(item.id)&&p.get('type')===item.type;});if(card){const img=card.querySelector('img');if(img)img.src='https://image.tmdb.org/t/p/w342'+d.poster_path;}}catch(_){}});
     }catch(error){console.warn('[CineFlex] Continue Watching could not load:',error);}
   }
-  function start(){clearInterval(syncTimer);if(isWatchPage()){syncCurrent();syncTimer=setInterval(syncCurrent,12000);window.addEventListener('pagehide',syncCurrent);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncCurrent();});}else renderContinueWatching();}
+  function start(){
+    clearInterval(syncTimer);
+    if(isWatchPage()){
+      syncCurrent();
+      syncTimer=setInterval(syncCurrent,12000);
+      window.addEventListener('pagehide',syncCurrent);
+      window.addEventListener('online',syncCurrent);
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncCurrent();else syncCurrent();});
+    } else renderContinueWatching();
+  }
   window.CineFlexUltimateSync={sync:syncCurrent,refresh:renderContinueWatching,getActiveProfileId:activeProfile};
   window.addEventListener('cineflex-auth-state',start);
   window.addEventListener('cineflex-login',start);

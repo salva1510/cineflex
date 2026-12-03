@@ -23,7 +23,7 @@
     profiles: [],
     manageMode: false,
     editingId: null,
-    selectedAvatar: DEFAULT_AVATARS[0],
+    selectedAvatar: DEFAULT_AVATARS[0], selectedTheme: 'crimson',
     defaultProfileId: localStorage.getItem("cineflex_default_profile") || ""
   };
 
@@ -269,7 +269,7 @@
       const name = safeText(profile.name || "Profile");
       const avatar = safeText(profile.avatar || DEFAULT_AVATARS[0]);
       container.insertAdjacentHTML("beforeend", `
-        <div class="profile-card" onclick="selectProfile('${profile.id}')">
+        <div class="profile-card cf-themed-profile" onclick="selectProfile('${profile.id}')">
           <img class="profile-avatar" src="${avatar}" alt="${name}">
           ${profile.kids ? '<span class="profile-kids-pill">KIDS</span>' : ''}
           ${profile.id === state.defaultProfileId ? '<span class="profile-default-pill"><i class="fa-solid fa-star"></i> DEFAULT</span>' : ''}
@@ -422,6 +422,15 @@
       if (more) { more.disabled = !animeAvatarState.hasNext; more.textContent = animeAvatarState.hasNext ? "Load more" : "No more results"; }
     }
   }
+  const PROFILE_THEMES = {crimson:['#ff3155','#7f1029'],violet:['#c084fc','#4c1d95'],ocean:['#38bdf8','#075985'],emerald:['#34d399','#065f46'],gold:['#fbbf24','#92400e'],shadow:['#a1a1aa','#27272a']};
+  function ensureProfileThemeControls() {
+    const modal = $("addProfileModal"); if (!modal || $("profileThemePicker")) return;
+    const section = document.createElement("div"); section.className = "profile-theme-section";
+    section.innerHTML = '<div class="avatar-title">PROFILE THEME</div><p>Choose your profile glow and color identity.</p><div id="profileThemePicker" class="profile-theme-picker"></div>';
+    const pin = modal.querySelector(".profile-pin-field"); if (pin) pin.insertAdjacentElement("afterend", section);
+    Object.keys(PROFILE_THEMES).forEach(key => { const btn = document.createElement("button"); btn.type = "button"; btn.className = "profile-theme-choice"; btn.dataset.theme = key; btn.style.setProperty("--theme-a",PROFILE_THEMES[key][0]); btn.style.setProperty("--theme-b",PROFILE_THEMES[key][1]); btn.innerHTML = "<span></span><b>"+key.toUpperCase()+"</b>"; btn.addEventListener("click",()=>{state.selectedTheme=key;renderProfileThemePicker();}); $("profileThemePicker").appendChild(btn); });
+  }
+  function renderProfileThemePicker(){document.querySelectorAll(".profile-theme-choice").forEach(btn=>btn.classList.toggle("active",btn.dataset.theme===state.selectedTheme));}
   function renderAvatarPicker() {
     const picker = $("avatarPicker");
     const preview = $("selectedAvatarPreview");
@@ -440,7 +449,7 @@
   function openEditor(profile) {
     ensureModal();
     state.editingId = profile ? profile.id : null;
-    state.selectedAvatar = profile?.avatar || DEFAULT_AVATARS[Math.min(state.profiles.length, DEFAULT_AVATARS.length - 1)];
+    state.selectedAvatar = profile?.avatar || DEFAULT_AVATARS[Math.min(state.profiles.length, DEFAULT_AVATARS.length - 1)]; state.selectedTheme = PROFILE_THEMES[profile?.profileTheme] ? profile.profileTheme : 'crimson';
     $("profileModalTitle").textContent = profile ? "Edit Profile" : "Add Profile";
     $("saveProfileBtn").textContent = profile ? "Save Changes" : "Create Profile";
     $("newProfileName").value = profile?.name || "";
@@ -449,7 +458,7 @@
     $("kidsProfile").checked = !!profile?.kids;
     if ($("defaultProfile")) $("defaultProfile").checked = profile ? (profile.id === state.defaultProfileId || !!profile.isDefault) : false;
     $("kidsBadgePreview").classList.toggle("hidden", !$("kidsProfile").checked);
-    renderAvatarPicker();
+    ensureProfileThemeControls(); renderProfileThemePicker(); renderAvatarPicker();
     $("addProfileModal").classList.remove("hidden");
     $("addProfileModal").setAttribute("aria-hidden", "false");
     setTimeout(() => $("newProfileName")?.focus(), 50);
@@ -498,7 +507,7 @@
       const makeDefault = !!$("defaultProfile")?.checked;
       const pinValue = ($("profilePin")?.value || "").trim();
       if (pinValue && !/^\\d{4,6}$/.test(pinValue)) return toast("Ang Profile PIN ay dapat 4–6 digits.");
-      const payload = { name, avatar: state.selectedAvatar, kids: !!$("kidsProfile")?.checked, updatedAt: Date.now(), isDefault: makeDefault };
+      const payload = { name, avatar: state.selectedAvatar, kids: !!$("kidsProfile")?.checked, profileTheme: state.selectedTheme, updatedAt: Date.now(), isDefault: makeDefault };
       if (pinValue) payload.pinHash = await hashProfilePin(pinValue);
       else if (state.editingId) { const existing = state.profiles.find(p => p.id === state.editingId); if (existing?.pinHash) payload.pinHash = existing.pinHash; }
       if (makeDefault) {

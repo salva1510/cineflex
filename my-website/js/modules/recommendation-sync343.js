@@ -20,11 +20,16 @@ function cleanLearning(value){
  return{schemaVersion:347,weights,actions,history,totals:{like:Math.max(0,Number(t.like)||0),'not-interested':Math.max(0,Number(t['not-interested'])||0),'more-like':Math.max(0,Number(t['more-like'])||0)},updatedAt:Number(v.updatedAt)||0};
 }
 function mergeLearning(a,b){
- const left=cleanLearning(a),right=cleanLearning(b),actions={...left.actions};
- Object.entries(right.actions).forEach(([key,value])=>{const old=actions[key];if(!old||(Number(value.updatedAt)||0)>(Number(old.updatedAt)||0))actions[key]=value;else if(old.updatedAt===value.updatedAt&&JSON.stringify(value)>JSON.stringify(old))actions[key]=value});
- const entries=Object.entries(actions).sort((x,y)=>(Number(y[1].updatedAt)||0)-(Number(x[1].updatedAt)||0)).slice(0,500),mergedActions=Object.fromEntries(entries),weights={};
- Object.values(mergedActions).forEach(action=>(action.genres||[]).forEach(g=>{weights[g]=Math.max(-12,Math.min(12,(Number(weights[g])||0)+(Number(action.delta)||0)))}));
- const events=new Map();[...left.history,...right.history].forEach(item=>{const key=[item.key,item.action,item.at,(item.genres||[]).join(',')].join('|');if(!events.has(key))events.set(key,item)});
+ const left=cleanLearning(a),right=cleanLearning(b),base=(right.updatedAt>left.updatedAt)?right:left,other=base===right?left:right,actions={...base.actions},weights={...base.weights};
+ Object.entries(other.actions).forEach(([key,value])=>{
+  const old=actions[key],incomingTime=Number(value.updatedAt)||0,oldTime=Number(old?.updatedAt)||0;
+  if(old&&incomingTime<=oldTime)return;
+  if(old)(old.genres||[]).forEach(g=>{weights[g]=Math.max(-12,Math.min(12,(Number(weights[g])||0)-(Number(old.delta)||0)))});
+  (value.genres||[]).forEach(g=>{weights[g]=Math.max(-12,Math.min(12,(Number(weights[g])||0)+(Number(value.delta)||0)))});
+  actions[key]=value;
+ });
+ const entries=Object.entries(actions).sort((x,y)=>(Number(y[1].updatedAt)||0)-(Number(x[1].updatedAt)||0)).slice(0,500),mergedActions=Object.fromEntries(entries),events=new Map();
+ [...left.history,...right.history].forEach(item=>{const key=[item.key,item.action,item.at,(item.genres||[]).join(',')].join('|');if(!events.has(key))events.set(key,item)});
  const history=[...events.values()].sort((x,y)=>(Number(x.at)||0)-(Number(y.at)||0)).slice(-500),totals={like:0,'not-interested':0,'more-like':0};
  Object.values(mergedActions).forEach(action=>{if(Object.prototype.hasOwnProperty.call(totals,action.action))totals[action.action]++});
  return{schemaVersion:349,weights,actions:mergedActions,history,totals,updatedAt:Math.max(left.updatedAt||0,right.updatedAt||0,...Object.values(mergedActions).map(x=>Number(x.updatedAt)||0))};

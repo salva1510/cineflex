@@ -4,11 +4,9 @@ const projectId = process.env.FIREBASE_PROJECT_ID;
 const tmdbKey = process.env.TMDB_API_KEY;
 if (!projectId || !tmdbKey) throw new Error("Missing FIREBASE_PROJECT_ID or TMDB_API_KEY.");
 
-const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || "{}");
-if (!serviceAccount.client_email || !serviceAccount.private_key) {
-  throw new Error("FIREBASE_SERVICE_ACCOUNT secret must contain a service-account JSON object.");
-}
-admin.initializeApp({ credential: admin.credential.cert(serviceAccount), projectId });
+// GitHub Actions obtains short-lived Application Default Credentials through
+// Workload Identity Federation. No downloaded service-account JSON key is used.
+admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId });
 const db = admin.firestore();
 const messaging = admin.messaging();
 const now = admin.firestore.Timestamp.now();

@@ -7,8 +7,11 @@
   const COLLECTION = 'cineflex_presence';
   const SESSION_KEY = 'cineflex_presence_tab_v2';
   const WATCHING_KEY = 'cineflex_current_watching_v1';
-  const HEARTBEAT_MS = 25000;
-  const REFRESH_MS = 15000;
+  const HEARTBEAT_MS = 120000;
+  const REFRESH_MS = 600000;
+  const REFRESH_COOLDOWN_MS = 600000;
+  const REFRESH_STAMP_KEY = 'cineflex_presence_count_refresh_v1';
+  let lastCountRefresh = 0;
   const ACTIVE_WINDOW_MS = 120000;
   let heartbeatTimer = null;
   let refreshTimer = null;
@@ -104,8 +107,13 @@
     window.dispatchEvent(new CustomEvent('cineflex-presence-count', { detail: { online, watching } }));
   }
 
-  async function refreshCounts() {
-    if (!firestoreReady()) return;
+  async function refreshCounts(force = false) {
+    if (!firestoreReady() || document.hidden) return;
+    const now = Date.now();
+    try { lastCountRefresh = Math.max(lastCountRefresh, Number(localStorage.getItem(REFRESH_STAMP_KEY) || 0)); } catch (_) {}
+    if (!force && now - lastCountRefresh < REFRESH_COOLDOWN_MS) return;
+    lastCountRefresh = now;
+    try { localStorage.setItem(REFRESH_STAMP_KEY, String(now)); } catch (_) {}
     const cutoff = Date.now() - ACTIVE_WINDOW_MS;
     try {
       const snap = await db.collection(COLLECTION).where('lastActiveMs', '>', cutoff).get();
@@ -128,9 +136,9 @@
     clearInterval(heartbeatTimer);
     clearInterval(refreshTimer);
     heartbeat(true);
-    refreshCounts();
-    heartbeatTimer = setInterval(() => heartbeat(true), HEARTBEAT_MS);
-    refreshTimer = setInterval(refreshCounts, REFRESH_MS);
+    refreshCounts(true);
+    heartbeatTimer = setInterval(() => { if (!document.hidden) heartbeat(true); }, HEARTBEAT_MS);
+    refreshTimer = setInterval(() => refreshCounts(false), REFRESH_MS);
   }
 
   window.CineFlexPresence = {
@@ -146,7 +154,7 @@
         title: item.title || item.name || item.titleName || null
       };
       try { localStorage.setItem(WATCHING_KEY, JSON.stringify(currentTitle)); } catch (_) {}
-      heartbeat(true); refreshCounts();
+      heartbeat(true); refreshCounts(false);
     },
     clearWatching() {
       currentTitle = null;
@@ -156,10 +164,9 @@
   };
 
   document.addEventListener('visibilitychange', () => {
-    heartbeat(true);
-    if (!document.hidden) refreshCounts();
+    if (!document.hidden) { heartbeat(true); refreshCounts(false); }
   });
-  window.addEventListener('focus', () => { heartbeat(true); refreshCounts(); });
+  window.addEventListener('focus', () => { if (!document.hidden) { heartbeat(true); refreshCounts(false); } });
   window.addEventListener('pagehide', () => heartbeat(false));
   window.addEventListener('beforeunload', () => heartbeat(false));
   window.addEventListener('cineflex-login', () => setTimeout(() => heartbeat(true), 250));
@@ -168,7 +175,7 @@
   const boot = () => {
     currentTitle = detectTitle();
     start();
-    setTimeout(() => { currentTitle = detectTitle(); heartbeat(true); refreshCounts(); }, 1800);
+    setTimeout(() => { currentTitle = detectTitle(); heartbeat(true); }, 1800);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

@@ -349,12 +349,92 @@
     if (isProfilesPage() && !silent) window.location.href = "index.html";
   }
 
+  // Anime character avatar browser — powered by the public Jikan/MyAnimeList API.
+  const animeAvatarState = { page: 1, query: "", loading: false, hasNext: true, items: [], mode: "popular" };
+  function ensureAnimeAvatarControls() {
+    const picker = $("avatarPicker");
+    if (!picker || $("animeAvatarControls")) return;
+    const controls = document.createElement("div");
+    controls.id = "animeAvatarControls";
+    controls.className = "anime-avatar-controls";
+    controls.innerHTML = `
+      <div class="anime-avatar-heading"><strong>ANIME CHARACTER AVATARS</strong><span>Popular characters + searchable anime database</span></div>
+      <input id="animeAvatarSearch" type="search" placeholder="Search character or anime..." autocomplete="off" aria-label="Search anime characters">
+      <div class="anime-avatar-actions"><button type="button" class="anime-avatar-tab active" data-mode="popular">Popular</button><button type="button" class="anime-avatar-tab" data-mode="search">Search results</button><button type="button" id="animeAvatarMore">Load more</button></div>
+      <p id="animeAvatarStatus" role="status">Loading popular anime characters...</p>`;
+    picker.parentNode.insertBefore(controls, picker);
+    const search = controls.querySelector("#animeAvatarSearch");
+    let debounce;
+    search.addEventListener("input", () => {
+      clearTimeout(debounce);
+      debounce = setTimeout(() => {
+        animeAvatarState.query = search.value.trim();
+        animeAvatarState.mode = animeAvatarState.query ? "search" : "popular";
+        animeAvatarState.page = 1;
+        animeAvatarState.items = [];
+        animeAvatarState.hasNext = true;
+        updateAnimeAvatarTabs();
+        loadAnimeAvatars(true);
+      }, 350);
+    });
+    controls.querySelectorAll("[data-mode]").forEach(btn => btn.addEventListener("click", () => {
+      animeAvatarState.mode = btn.dataset.mode;
+      if (animeAvatarState.mode === "popular") {
+        animeAvatarState.query = "";
+        search.value = "";
+      }
+      animeAvatarState.page = 1;
+      animeAvatarState.items = [];
+      animeAvatarState.hasNext = true;
+      updateAnimeAvatarTabs();
+      loadAnimeAvatars(true);
+    }));
+    controls.querySelector("#animeAvatarMore").addEventListener("click", () => loadAnimeAvatars(false));
+  }
+  function updateAnimeAvatarTabs() {
+    document.querySelectorAll(".anime-avatar-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.mode === animeAvatarState.mode));
+  }
+  async function loadAnimeAvatars(reset) {
+    const picker = $("avatarPicker"), status = $("animeAvatarStatus"), more = $("animeAvatarMore");
+    if (!picker || animeAvatarState.loading || (!animeAvatarState.hasNext && !reset)) return;
+    animeAvatarState.loading = true;
+    if (status) status.textContent = "Loading anime characters...";
+    if (more) more.disabled = true;
+    try {
+      const endpoint = animeAvatarState.mode === "search" && animeAvatarState.query
+        ? "https://api.jikan.moe/v4/characters?q=" + encodeURIComponent(animeAvatarState.query) + "&page=" + animeAvatarState.page + "&limit=24"
+        : "https://api.jikan.moe/v4/top/characters?page=" + animeAvatarState.page + "&limit=24";
+      const response = await fetch(endpoint, { headers: { "Accept": "application/json" } });
+      if (!response.ok) throw new Error("Anime database is temporarily unavailable.");
+      const payload = await response.json();
+      const rows = (payload.data || []).filter(item => item.images?.jpg?.image_url || item.images?.webp?.image_url);
+      const mapped = rows.map(item => ({ id: item.mal_id, name: item.name || "Anime character", image: item.images?.webp?.image_url || item.images?.jpg?.image_url }));
+      animeAvatarState.items = reset ? mapped : animeAvatarState.items.concat(mapped.filter(x => !animeAvatarState.items.some(y => y.id === x.id)));
+      animeAvatarState.hasNext = !!payload.pagination?.has_next_page;
+      animeAvatarState.page += 1;
+      renderAvatarPicker();
+      if (status) status.textContent = animeAvatarState.items.length ? animeAvatarState.items.length + " characters loaded. Search for more or tap Load more." : "Walang nahanap. Subukan ang ibang pangalan.";
+    } catch (error) {
+      if (status) status.textContent = "Hindi ma-load ngayon ang anime database. Check internet at subukan ulit.";
+      if (!animeAvatarState.items.length) picker.innerHTML = DEFAULT_AVATARS.map(src => `<button type="button" class="avatar-choice ${src === state.selectedAvatar ? 'active' : ''}" onclick="chooseAvatar('${src}')"><img src="${src}" alt="Avatar"></button>`).join("");
+    } finally {
+      animeAvatarState.loading = false;
+      if (more) { more.disabled = !animeAvatarState.hasNext; more.textContent = animeAvatarState.hasNext ? "Load more" : "No more results"; }
+    }
+  }
   function renderAvatarPicker() {
     const picker = $("avatarPicker");
     const preview = $("selectedAvatarPreview");
     if (!picker || !preview) return;
     preview.src = state.selectedAvatar;
-    picker.innerHTML = DEFAULT_AVATARS.map(src => `<button type="button" class="avatar-choice ${src === state.selectedAvatar ? 'active' : ''}" onclick="chooseAvatar('${src}')"><img src="${src}" alt="Avatar"></button>`).join("");
+    ensureAnimeAvatarControls();
+    const items = animeAvatarState.items;
+    if (items.length) {
+      picker.innerHTML = items.map(item => `<button type="button" class="avatar-choice anime-avatar-choice ${item.image === state.selectedAvatar ? 'active' : ''}" title="${safeText(item.name)}" onclick="chooseAvatar('${item.image}')"><img loading="lazy" src="${item.image}" alt="${safeText(item.name)}"><span>${safeText(item.name)}</span></button>`).join("");
+    } else {
+      picker.innerHTML = DEFAULT_AVATARS.map(src => `<button type="button" class="avatar-choice ${src === state.selectedAvatar ? 'active' : ''}" onclick="chooseAvatar('${src}')"><img src="${src}" alt="Avatar"></button>`).join("");
+      if (!animeAvatarState.loading) loadAnimeAvatars(true);
+    }
   }
 
   function openEditor(profile) {

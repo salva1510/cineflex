@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-331.0-anime-avatar-gallery";
+const CACHE_NAME = "cineflex-332.0-anime-profile-themes";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-348.0-cross-device-learning-memory-sync-pro";
+const CACHE_NAME = "cineflex-349.0-smart-learning-conflict-recovery-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 

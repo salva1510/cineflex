@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-339.0-personalized-home-dashboard-pro";
+const CACHE_NAME = "cineflex-340.0-smart-profile-experience-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -21,6 +21,8 @@ const CORE_ASSETS = [
   "/js/modules/smart-search321.js",
   "/js/modules/smart-search338.js",
   "/js/modules/home-dashboard339.js",
+  "/js/modules/smart-profile340.js",
+  "/css/modules/smart-profile340.css",
   "/css/modules/home-dashboard339.css",
   "/css/modules/smart-search338.css",
   "/js/modules/mobile-experience322.js",

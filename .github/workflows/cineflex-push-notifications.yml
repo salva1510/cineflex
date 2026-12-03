@@ -5,6 +5,7 @@ on:
     - cron: "*/30 * * * *"
 permissions:
   contents: read
+  id-token: write
 concurrency:
   group: cineflex-push-sender
   cancel-in-progress: false
@@ -15,6 +16,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Authenticate to Google Cloud with GitHub OIDC
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/453926417888/locations/global/workloadIdentityPools/cineflex-github-pool/providers/github-actions
+          service_account: cineflex-push-sender@cineflex-login-b8380.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -24,6 +32,5 @@ jobs:
       - name: Run push notification scan
         env:
           FIREBASE_PROJECT_ID: cineflex-login-b8380
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: node .github/scripts/cineflex-push-sender.js

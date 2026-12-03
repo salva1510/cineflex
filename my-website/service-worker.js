@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-333.0-continue-watching-pro";
+const CACHE_NAME = "cineflex-334.0-cast-crew-explorer-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -27,6 +27,8 @@ const CORE_ASSETS = [
   "/js/modules/movie-concierge327.js",
   "/js/modules/my-list-cloud329.js",
   "/js/modules/profile-sync330.js",
+  "/js/modules/cast-crew-explorer334.js",
+  "/css/modules/cast-crew-explorer334.css",
   "/js/modules/continue-manager333.js",
   "/css/modules/continue-manager333.css",
   "/css/modules/movie-concierge327.css",

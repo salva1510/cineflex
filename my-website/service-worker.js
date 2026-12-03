@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-337.0-advanced-movie-filters-pro";
+const CACHE_NAME = "cineflex-338.0-smart-search-discovery-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -19,6 +19,8 @@ const CORE_ASSETS = [
   "/css/modules/discovery-studio319.css",
   "/js/modules/ai-taste-engine320.js",
   "/js/modules/smart-search321.js",
+  "/js/modules/smart-search338.js",
+  "/css/modules/smart-search338.css",
   "/js/modules/mobile-experience322.js",
   "/js/modules/mobile-watch323.js",
   "/js/modules/mobile-cinema324.js",

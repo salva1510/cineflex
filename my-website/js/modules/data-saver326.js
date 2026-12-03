@@ -38,6 +38,7 @@ function ensurePanel(){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el.hidden)close()});
 }
 function updatePanel(){
+ const menu=document.getElementById('cf326-menu-state');if(menu)menu.textContent=mode.toUpperCase()+(active?' · ON':'');
  const el=document.getElementById('cf326-data-saver');if(!el)return;
  const n=el.querySelector('#cf326-network'),s=el.querySelector('#cf326-state');
  if(n)n.textContent=networkLabel();

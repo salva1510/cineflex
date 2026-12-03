@@ -7,7 +7,7 @@ const dataKey=id=>`cineflex_profile_data:${id||'guest'}`;
 function active(){return localStorage.getItem('cineflex_profile')||'guest';}
 function read(k,f){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(f));}catch(e){return f;}}
 function prefs(id=active()){return Object.assign({kids:false,compact:false,autoplay:true,profileData:true},read(prefKey(id),{}));}
-function savePrefs(v,id=active()){localStorage.setItem(prefKey(id),JSON.stringify(v));}
+function savePrefs(v,id=active()){localStorage.setItem(prefKey(id),JSON.stringify(v));if(!window.CF_PROFILE_PREFS_REMOTE_APPLY)window.dispatchEvent(new CustomEvent('cineflex:profile-prefs-local-change',{detail:{profileId:id,prefs:v,updatedAtMs:Date.now()}}));}
 function snapshot(id){if(!id||id==='guest')return;const out={};DATA_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)out[k]=v;});localStorage.setItem(dataKey(id),JSON.stringify(out));}
 function restore(id){if(!id||id==='guest')return;const out=read(dataKey(id),{});DATA_KEYS.forEach(k=>{if(Object.prototype.hasOwnProperty.call(out,k))localStorage.setItem(k,out[k]);else localStorage.removeItem(k);});}
 function ensure(){

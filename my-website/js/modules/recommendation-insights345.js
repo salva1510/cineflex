@@ -29,8 +29,10 @@ function explain(item,score,ctx){
  if(feedback.length)positives.push('Matches genres reinforced by “More like this”: '+labels(feedback)+'.');
  if(liked)positives.push('This title is already in your liked recommendation feedback.');
  if(!positives.length)positives.push('Included through discovery results; its rating and popularity can influence its position even without a direct genre match.');
+ if(exact?.learningBoost>0)positives.push('Your earlier positive feedback is increasing this title’s rank for: '+labels(exact.learningGenres||[])+'.');
+ if(exact?.learningBoost<0)positives.push('Your earlier negative feedback is reducing this title’s rank for: '+labels(exact.learningGenres||[])+'.');
  positives.push('TMDB rating: '+Number(item.vote_average||0).toFixed(1)+'/10; popularity signal: '+(Number(item.popularity)||0).toFixed(1)+'.');
- return '<div class="cf-ri-panel" hidden><div class="cf-ri-panel-head"><b><i class="fa-solid fa-lightbulb"></i> Why this was recommended</b><span>'+score+'% taste match</span></div><ul>'+positives.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="cf-ri-breakdown"><b>Score contribution</b>'+components.map(([label,value])=>'<div><span>'+esc(label)+'</span><strong>+'+Number(value).toFixed(value%1?2:0)+'</strong></div>').join('')+'</div><p>Score is calculated by CineFlex using the factors above and capped at 99. It is a ranking estimate, not a probability that you will enjoy the title or an AI-generated judgment.</p></div>';
+ return '<div class="cf-ri-panel" hidden><div class="cf-ri-panel-head"><b><i class="fa-solid fa-lightbulb"></i> Why this was recommended</b><span>'+score+'% taste match</span></div><ul>'+positives.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="cf-ri-breakdown"><b>Score contribution</b>'+components.map(([label,value])=>'<div><span>'+esc(label)+'</span><strong>'+(Number(value)>=0?'+':'')+Number(value).toFixed(value%1?2:0)+'</strong></div>').join('')+'</div><p>Score is calculated by CineFlex using the factors above and capped at 99. It is a ranking estimate, not a probability that you will enjoy the title or an AI-generated judgment.</p></div>';
 }
 function decorate(card,ctx){
  if(card.dataset.ri345==='1')return;

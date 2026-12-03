@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-343.0-cross-device-recommendation-sync-pro";
+const CACHE_NAME = "cineflex-344.0-recommendation-analytics-dashboard-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -34,6 +34,7 @@ const CORE_ASSETS = [
   "/js/modules/my-list-cloud329.js",
   "/js/modules/profile-sync330.js",
   "/js/modules/recommendation-sync343.js",
+  "/js/modules/recommendation-analytics344.js",
   "/js/modules/catalog-browser.js",
   "/css/modules/catalog-browser.css",
   "/js/modules/movie-compare336.js",
@@ -52,6 +53,7 @@ const CORE_ASSETS = [
   "/css/modules/mobile-experience322.css",
   "/css/modules/smart-search321.css",
   "/css/modules/ai-taste-engine320.css",
+  "/css/modules/recommendation-analytics344.css",
   "/profiles.js",
   "/js/modules/account-experience2503.js",
   "/js/modules/cineflex-premium308.js",

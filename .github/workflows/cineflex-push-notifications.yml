@@ -1,0 +1,29 @@
+name: CineFlex New Movie Push Notifications
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+permissions:
+  contents: read
+concurrency:
+  group: cineflex-push-sender
+  cancel-in-progress: false
+jobs:
+  send-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Firebase Admin SDK
+        run: npm install --no-save firebase-admin
+      - name: Run push notification scan
+        env:
+          FIREBASE_PROJECT_ID: cineflex-login-b8380
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: node .github/scripts/cineflex-push-sender.js

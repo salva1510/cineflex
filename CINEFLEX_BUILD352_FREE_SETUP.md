@@ -1,28 +1,26 @@
 # CineFlex Build 352.0 — Free-tier push sender setup
 
-This GitHub Actions workflow polls every 30 minutes for newly imported titles and recent TMDB releases, then sends Web Push notifications through Firebase Cloud Messaging HTTP v1 using Firebase Admin SDK.
+The scheduled GitHub Actions workflow authenticates to Google Cloud using GitHub OIDC and Workload Identity Federation (WIF). It does not use a downloaded service-account JSON key and does not require Firebase Blaze / Cloud Functions.
 
-## Required GitHub repository secrets
+## Required GitHub repository secret
 
 Open **Settings → Secrets and variables → Actions → New repository secret** and add:
 
-- `FIREBASE_SERVICE_ACCOUNT`: the full JSON contents of a Firebase/GCP service account with Firebase Admin / Cloud Datastore user permissions for Firestore and permission to send Firebase Cloud Messaging messages.
-- `TMDB_API_KEY`: TMDB API key used by CineFlex.
+- `TMDB_API_KEY`: the TMDB API key used by CineFlex.
 
-Never commit service-account JSON or paste it into chat. The VAPID public key is already configured in the website client; it is not a server credential.
+No `FIREBASE_SERVICE_ACCOUNT` secret is required. The workflow exchanges its GitHub OIDC token for short-lived Google Cloud credentials using the WIF provider and service account configured for this repository.
 
 ## Run
 
 Open **Actions → CineFlex New Movie Push Notifications → Run workflow**.
 
-The first run may fail until both secrets are configured and the service account has the required IAM permissions.
+The first run validates WIF authentication, Firestore access, FCM send permissions, and the TMDB API key.
 
 ## Notes
 
-- GitHub Actions has usage limits; this is not a guarantee of unlimited free execution.
-- This job does not deploy Firebase Cloud Functions and does not require the Firebase Blaze plan.
+- GitHub Actions usage is subject to GitHub plan limits; this is not unlimited free execution.
+- The workflow scans every 30 minutes.
 - Admin imports are read from Firestore `importedContent` documents with `tmdbId` and `mediaType` fields.
-- TMDB release discovery is best-effort and may miss titles outside the recent date window.
+- TMDB discovery is best-effort and scans recent releases.
 - A Firestore ledger prevents repeat notifications for the same TMDB type and ID.
-- FCM push requires the user to be signed in, enable notifications, and keep a valid browser/PWA subscription.
-- Confirm your Firestore rules allow the signed-in user to manage only their own `users/{uid}/notificationDevices/{deviceId}` documents.
+- FCM push requires a signed-in user to enable notifications and maintain a valid browser/PWA subscription.

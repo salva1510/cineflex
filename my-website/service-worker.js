@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-335.0-smart-similar-titles-pro";
+const CACHE_NAME = "cineflex-336.0-movie-comparison-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -27,6 +27,8 @@ const CORE_ASSETS = [
   "/js/modules/movie-concierge327.js",
   "/js/modules/my-list-cloud329.js",
   "/js/modules/profile-sync330.js",
+  "/js/modules/movie-compare336.js",
+  "/css/modules/movie-compare336.css",
   "/js/modules/smart-similar335.js",
   "/css/modules/smart-similar335.css",
   "/js/modules/cast-crew-explorer334.js",

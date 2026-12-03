@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-341.0-personalized-recommendations-integration-pro";
+const CACHE_NAME = "cineflex-342.0-smart-recommendation-feedback-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 

@@ -53,6 +53,11 @@ service cloud.firestore {
       allow update: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow delete: if isSuperAdmin();
 
+      // Private per-device FCM subscriptions. Tokens are visible only to their owner and trusted server code.
+      match /notificationDevices/{deviceId} {
+        allow read, create, update, delete: if signedIn() && request.auth.uid == uid;
+      }
+
       match /profiles/{profileId} {
         allow read, create, update, delete:
           if signedIn() && request.auth.uid == uid;

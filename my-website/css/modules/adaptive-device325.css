@@ -1,0 +1,19 @@
+/* CineFlex Adaptive Device Experience 325.0 */
+:root{--cf325-safe-top:env(safe-area-inset-top,0px);--cf325-safe-right:env(safe-area-inset-right,0px);--cf325-safe-bottom:env(safe-area-inset-bottom,0px);--cf325-safe-left:env(safe-area-inset-left,0px);--cf325-vh:1vh}
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(12px + var(--cf325-safe-top))}
+body{min-height:calc(var(--cf325-vh)*100);overscroll-behavior-y:contain}
+img,video,iframe{max-width:100%}
+button,a,[role=button],input,select,textarea{-webkit-tap-highlight-color:transparent}
+button,a,[role=button]{touch-action:manipulation}
+:focus-visible{outline:2px solid #ffcc45;outline-offset:3px}
+@media(max-width:380px){body{font-size:14px}.cf-native-bottom-nav{gap:1px}.cf-native-bottom-nav .nav-item{padding-inline:2px}.cf-native-bottom-nav .nav-item span{letter-spacing:-.2px}.cf-native-bottom-nav .nav-item i{line-height:1.1}}
+@media(min-width:700px) and (max-width:1100px){.cf-native-bottom-nav{padding-left:max(12px,var(--cf325-safe-left));padding-right:max(12px,var(--cf325-safe-right))}.cf-native-bottom-nav .nav-item{min-height:58px}}
+@media(min-width:1101px) and (pointer:coarse){button,a,[role=button]{min-height:40px}}
+@media(orientation:landscape) and (max-height:520px){body{padding-bottom:calc(12px + var(--cf325-safe-bottom))}.cf-native-bottom-nav{padding-top:4px;padding-bottom:calc(4px + var(--cf325-safe-bottom))}.cf-native-bottom-nav .nav-item{min-height:42px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(prefers-contrast:more){button,a,[role=button]{outline-offset:3px}.drawer-item,.nav-item{border:1px solid currentColor}}
+@media(forced-colors:active){:focus-visible{outline:2px solid Highlight}button,a,[role=button]{forced-color-adjust:auto}}
+body.cf325-short-screen .menu-drawer{height:100dvh;max-height:100dvh;overflow-y:auto;padding-bottom:calc(20px + var(--cf325-safe-bottom))}
+body.cf325-touch .episode-item,body.cf325-touch .rec-item{min-height:48px}
+body.cf325-no-hover .drawer-item:hover{transform:none}
+@supports(padding:max(0px)){.menu-drawer{padding-top:max(20px,var(--cf325-safe-top));padding-right:max(20px,var(--cf325-safe-right));padding-bottom:max(20px,var(--cf325-safe-bottom))}}

@@ -8,6 +8,10 @@ const profile=()=>localStorage.getItem('cineflex_profile')||window.CF_CURRENT_PR
 const user=()=>window.auth?.currentUser||window.currentUser||null,db=()=>window.db;
 let ref=null,unsub=null,activeId='',applying=false,writing=false,ready=false;
 let genreStamp=0,feedbackStamp=0,learningStamp=0,pendingFields={};
+let lastSuccessAt=Number(localStorage.getItem('cineflex_learning_sync_success:'+profile())||0),lastError='',pendingCount=0,conflictCount=0;
+const emitStatus=()=>window.dispatchEvent(new CustomEvent('cineflex:learning-sync-status',{detail:getStatus()}));
+const persistPending=fields=>{try{localStorage.setItem('cineflex_learning_sync_pending:'+profile(),JSON.stringify(fields));pendingCount=Object.keys(fields||{}).length}catch(_){pendingCount=Object.keys(fields||{}).length}};
+const clearPending=()=>{try{localStorage.removeItem('cineflex_learning_sync_pending:'+profile())}catch(_){}pendingCount=0};
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch(_){return fallback}};
 const genreMap=()=>read(GENRE_KEY,{})||{},feedbackKey=()=>FEEDBACK_KEY+':'+profile();
 const cleanGenres=value=>Array.isArray(value)?[...new Set(value.map(Number).filter(Number.isFinite))]:[];
@@ -51,9 +55,10 @@ function applyRemote(data){
  finally{applying=false}
 }
 async function writeFields(fields){
- if(applying||!ready||!ref||!navigator.onLine)return;
- if(writing){pendingFields={...pendingFields,...fields};return}
- writing=true;
+ if(applying||!ready||!ref){pendingFields={...pendingFields,...fields};persistPending(pendingFields);lastError='Waiting for cloud profile';emitStatus();return}
+ if(!navigator.onLine){pendingFields={...pendingFields,...fields};persistPending(pendingFields);lastError='Offline — updates saved locally';emitStatus();return}
+ if(writing){pendingFields={...pendingFields,...fields};persistPending(pendingFields);emitStatus();return}
+ writing=true;pendingCount=Math.max(1,Object.keys(fields||{}).length);lastError='';emitStatus();
  try{
   await db().runTransaction(async tx=>{
    const snap=await tx.get(ref);if(!snap.exists)throw new Error('Profile document not found; cloud sync was not initialized.');
@@ -68,27 +73,31 @@ async function writeFields(fields){
    }
    if(Object.keys(patch).length)tx.set(ref,patch,{merge:true});
   });
- }catch(e){console.warn('[CineFlex] Recommendation memory sync deferred:',e)}
+  lastSuccessAt=Date.now();lastError='';try{localStorage.setItem('cineflex_learning_sync_success:'+profile(),String(lastSuccessAt))}catch(_){}
+  if(!Object.keys(pendingFields).length)clearPending();
+ }catch(e){lastError=String(e?.message||e||'Sync failed');pendingFields={...pendingFields,...fields};persistPending(pendingFields);console.warn('[CineFlex] Recommendation memory sync deferred:',e)}
  finally{
   writing=false;
   const pending=pendingFields;pendingFields={};
+  if(Object.keys(pending).length)persistPending(pending);else clearPending();
   if(pending.applyMerged){window.CineFlexTasteEngine?.applyLearningSyncPayload?.(pending.applyMerged);delete pending.applyMerged}
+  emitStatus();
   if(Object.keys(pending).length){if(pending.learning)pending.learning=localLearning();setTimeout(()=>writeFields(pending),0)}
  }
 }
 async function pushLocal(){if(!ready||!ref||applying)return;const snapshot=current();await writeFields({genres:snapshot.favoriteGenres,feedback:snapshot.recommendationFeedback,learning:snapshot.recommendationLearningMemory})}
 async function start(){
  if(!window.CineFlexTasteEngine){setTimeout(start,800);return}
- const id=profile(),u=user(),d=db();if(unsub){try{unsub()}catch(_){}}unsub=null;ref=null;ready=false;activeId=id;genreStamp=0;feedbackStamp=0;learningStamp=0;
- if(!id||id==='guest'||!u||!d||typeof d.collection!=='function')return;
+ const id=profile(),u=user(),d=db();lastError='';pendingCount=0;conflictCount=0;try{const saved=JSON.parse(localStorage.getItem('cineflex_learning_sync_pending:'+id)||'null');if(saved&&typeof saved==='object'){pendingFields={...pendingFields,...saved};pendingCount=Object.keys(pendingFields).length}}catch(_){}if(unsub){try{unsub()}catch(_){}}unsub=null;ref=null;ready=false;activeId=id;genreStamp=0;feedbackStamp=0;learningStamp=0;
+ if(!id||id==='guest'||!u||!d||typeof d.collection!=='function'){lastError=id==='guest'||!id?'Sign in and select a profile':'Firebase connection unavailable';emitStatus();return;}
  try{
-  const doc=d.collection('users').doc(u.uid).collection('profiles').doc(id),snap=await doc.get();if(!snap.exists){console.info('[CineFlex] Recommendation sync waiting for this profile cloud record.');return}
+  const doc=d.collection('users').doc(u.uid).collection('profiles').doc(id),snap=await doc.get();if(!snap.exists){lastError='Cloud profile document is missing';emitStatus();console.info('[CineFlex] Recommendation sync waiting for this profile cloud record.');return}
   ref=doc;const data=snap.data()||{},remoteGenreStamp=Number(data.favoriteGenresUpdatedAtMs||0),remoteFeedbackStamp=Number(data.recommendationFeedbackUpdatedAtMs||0),remoteLearningStamp=Number(data.recommendationLearningUpdatedAtMs||0);
   const local=current(),hasRemoteGenres=Array.isArray(data.favoriteGenres),hasRemoteFeedback=!!data.recommendationFeedback,hasRemoteLearning=!!data.recommendationLearningMemory,mergedLearning=mergeLearning(local.recommendationLearningMemory,hasRemoteLearning?data.recommendationLearningMemory:{});
   if(hasRemoteGenres||hasRemoteFeedback||hasRemoteLearning){
    applyRemote({favoriteGenres:hasRemoteGenres?data.favoriteGenres:local.favoriteGenres,recommendationFeedback:hasRemoteFeedback?data.recommendationFeedback:local.recommendationFeedback,recommendationLearningMemory:hasRemoteLearning?mergedLearning:null,favoriteGenresUpdatedAtMs:remoteGenreStamp,recommendationFeedbackUpdatedAtMs:remoteFeedbackStamp,recommendationLearningUpdatedAtMs:remoteLearningStamp});
   }
-  ready=true;
+  ready=true;lastError='';emitStatus();
   const patch={};
   if(!hasRemoteGenres&&local.favoriteGenres.length)patch.genres=local.favoriteGenres;
   if(!hasRemoteFeedback&&(local.recommendationFeedback.liked.length||local.recommendationFeedback.hidden.length||local.recommendationFeedback.moreGenres.length))patch.feedback=local.recommendationFeedback;
@@ -100,9 +109,10 @@ async function start(){
    if(g>genreStamp&&Array.isArray(remote.favoriteGenres))changed.favoriteGenres=remote.favoriteGenres;
    if(fb>feedbackStamp&&remote.recommendationFeedback)changed.recommendationFeedback=remote.recommendationFeedback;
    if(lm>learningStamp&&remote.recommendationLearningMemory)changed.recommendationLearningMemory=mergeLearning(localLearning(),remote.recommendationLearningMemory);
-   if(Object.keys(changed).length){applyRemote({...current(),...changed,favoriteGenresUpdatedAtMs:g,recommendationFeedbackUpdatedAtMs:fb,recommendationLearningUpdatedAtMs:lm});if(changed.recommendationLearningMemory)writeFields({learning:localLearning()})}
-  },e=>console.warn('[CineFlex] Recommendation sync listener unavailable:',e));
- }catch(e){console.warn('[CineFlex] Recommendation sync unavailable:',e)}
+   if(Object.keys(changed).length){conflictCount++;applyRemote({...current(),...changed,favoriteGenresUpdatedAtMs:g,recommendationFeedbackUpdatedAtMs:fb,recommendationLearningUpdatedAtMs:lm});if(changed.recommendationLearningMemory)writeFields({learning:localLearning()});emitStatus()}
+  },e=>{lastError=String(e?.message||e||'Realtime listener failed');emitStatus();console.warn('[CineFlex] Recommendation sync listener unavailable:',e)});
+  if(Object.keys(pendingFields).length)await writeFields(pendingFields);
+ }catch(e){lastError=String(e?.message||e||'Sync unavailable');emitStatus();console.warn('[CineFlex] Recommendation sync unavailable:',e)}
 }
 window.addEventListener('cineflex:favorite-genres-updated',e=>{if(applying||e.detail?.source==='cloud'||(e.detail?.profileId&&e.detail.profileId!==activeId))return;writeFields({genres:cleanGenres(e.detail?.genres)})});
 window.addEventListener('cineflex:recommendation-feedback-updated',e=>{if(applying||e.detail?.source==='cloud'||(e.detail?.profileId&&e.detail.profileId!==activeId))return;writeFields({feedback:cleanFeedback(e.detail?.feedback)})});
@@ -110,7 +120,8 @@ window.addEventListener('cineflex:recommendation-learning-updated',e=>{if(applyi
 window.addEventListener('cineflex:profile-switched',()=>setTimeout(start,120));window.addEventListener('cineflex-profile-changed',()=>setTimeout(start,120));
 window.addEventListener('cineflex-login',start);window.addEventListener('cineflex-auth-state',start);
 window.addEventListener('cineflex-logout',()=>{if(unsub){try{unsub()}catch(_){}}unsub=null;ref=null;activeId='';ready=false});
-window.addEventListener('online',()=>{if(ready)pushLocal()});
-window.CineFlexRecommendationSync343={refresh:start,sync:pushLocal,getStatus:()=>({profileId:activeId,ready,connected:!!ref,learningSynced:learningStamp>0,conflictRecovery:true})};
+window.addEventListener('online',()=>{if(ready){lastError='';const saved=read('cineflex_learning_sync_pending:'+profile(),{});if(saved&&Object.keys(saved).length)writeFields(saved);else pushLocal()}});
+function getStatus(){return{profileId:activeId,ready,connected:!!ref,learningSynced:lastSuccessAt>0,lastSuccessAt,lastError,pendingCount:Object.keys(pendingFields).length||pendingCount,conflictCount,conflictRecovery:true,online:navigator.onLine}}
+window.CineFlexRecommendationSync343={refresh:start,sync:pushLocal,getStatus};
 document.addEventListener('DOMContentLoaded',()=>setTimeout(start,1450));
 })();

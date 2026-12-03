@@ -11,18 +11,24 @@ function feedback(){const f=read(feedbackKey(),{});return{liked:Array.isArray(f.
 function saveFeedback(f){localStorage.setItem(feedbackKey(),JSON.stringify(f))}
 const LEARNING='cineflex_recommendation_learning_v346';
 function learningKey(){return LEARNING+':'+profile()}
-function learning(){const v=read(learningKey(),{});return{weights:v.weights&&typeof v.weights==='object'?v.weights:{},actions:v.actions&&typeof v.actions==='object'?v.actions:{}}}
-function saveLearning(v){localStorage.setItem(learningKey(),JSON.stringify(v))}
+function learning(){
+ const v=read(learningKey(),{}),model={weights:v.weights&&typeof v.weights==='object'?v.weights:{},actions:v.actions&&typeof v.actions==='object'?v.actions:{},history:Array.isArray(v.history)?v.history:[],totals:v.totals&&typeof v.totals==='object'?v.totals:{like:0,'not-interested':0,'more-like':0},updatedAt:Number(v.updatedAt)||0};
+ if(v.schemaVersion!==347){const counts={like:0,'not-interested':0,'more-like':0};Object.values(model.actions).forEach(a=>{if(a&&Object.prototype.hasOwnProperty.call(counts,a.action))counts[a.action]++});model.totals={...counts,...model.totals};if(!model.history.length)model.history=Object.entries(model.actions).sort((a,b)=>(a[1]?.updatedAt||0)-(b[1]?.updatedAt||0)).slice(-500).map(([key,a])=>({key,action:a.action,genres:Array.isArray(a.genres)?a.genres:[],at:Number(a.updatedAt)||0}));model.schemaVersion=347;saveLearning(model)}
+ return model
+}
+function saveLearning(v){v.schemaVersion=347;localStorage.setItem(learningKey(),JSON.stringify(v))}
 function itemKey(item){return type(item)+':'+item.id}
 function learnFromFeedback(action,item){
- const model=learning(),key=itemKey(item),previous=model.actions[key],delta=action==='like'?2:action==='more-like'?4:action==='not-interested'?-4:0;
- if(previous){const oldDelta=previous.delta||0;(previous.genres||[]).forEach(g=>{model.weights[g]=Math.max(-12,Math.min(12,(Number(model.weights[g])||0)-oldDelta))})}
- const gs=[...new Set(genres(item).map(Number).filter(Number.isFinite))];
+ const model=learning(),key=itemKey(item),previous=model.actions[key],delta=action==='like'?2:action==='more-like'?4:action==='not-interested'?-4:0,now=Date.now();
+ const gs=[...new Set(genres(item).map(Number).filter(Number.isFinite))],same=previous?.action===action;
+ if(previous){const oldDelta=previous.delta||0;(previous.genres||[]).forEach(g=>{model.weights[g]=Math.max(-12,Math.min(12,(Number(model.weights[g])||0)-oldDelta))});if(!same&&Object.prototype.hasOwnProperty.call(model.totals,previous.action))model.totals[previous.action]=Math.max(0,(Number(model.totals[previous.action])||0)-1)}
  if(delta)gs.forEach(g=>{model.weights[g]=Math.max(-12,Math.min(12,(Number(model.weights[g])||0)+delta))});
- model.actions[key]={action,delta,genres:gs,updatedAt:Date.now()};
+ model.actions[key]={action,delta,genres:gs,updatedAt:now};
+ if(!same){if(Object.prototype.hasOwnProperty.call(model.totals,action))model.totals[action]=(Number(model.totals[action])||0)+1;model.history.push({key,action,genres:gs,at:now});model.history=model.history.slice(-500)}
+ model.updatedAt=now;
  const entries=Object.entries(model.actions).sort((a,b)=>(b[1]?.updatedAt||0)-(a[1]?.updatedAt||0));
  model.actions=Object.fromEntries(entries.slice(0,500));saveLearning(model);
- return{weights:model.weights,action,genres:gs,delta};
+ return{weights:model.weights,action,genres:gs,delta,historyCount:model.history.length,totals:model.totals};
 }
 function scoreCandidate(x,chosen,inferred,signals,model){
  const gs=genres(x).map(Number),overlap=gs.filter(g=>chosen.includes(g)).length,seedOverlap=gs.filter(g=>inferred.includes(g)).length,feedbackOverlap=gs.filter(g=>signals.moreGenres.includes(g)).length,liked=signals.liked.includes(type(x)+':'+x.id),rating=Math.min(10,Number(x.vote_average)||0)/10,popularity=Math.min(1,Math.log10(Math.max(1,Number(x.popularity)||1))/5),learningRaw=gs.reduce((n,g)=>n+(Number(model.weights[g])||0),0),learningBoost=Math.max(-15,Math.min(15,learningRaw*2)),base=48+overlap*10+seedOverlap*5+feedbackOverlap*9+(liked?8:0)+rating*13+popularity*6,score=Math.max(0,Math.min(99,Math.round(base+learningBoost))),reason=learningBoost>1?'Your feedback favors these genres':learningBoost< -1?'Reduced by your past feedback':feedbackOverlap?'More like titles you liked':overlap?'Matches '+GENRES[gs.find(g=>chosen.includes(g))]:(seedOverlap?'Similar to your watch history':'Popular in your discovery mix');
@@ -59,5 +65,5 @@ function recommendationInsight(item){
  const model=learning(),weights=ctx.learningWeights||model.weights||{},learningRaw=gs.reduce((n,g)=>n+(Number(weights[g])||0),0),learningBoost=Math.max(-15,Math.min(15,learningRaw*2)),components=[{label:'Base discovery score',value:48},{label:'Favorite genre match',value:selected.length*10},{label:'Watch-history genre match',value:history.length*5},{label:'More like this feedback',value:reinforced.length*9},{label:'Previously liked title bonus',value:liked?8:0},{label:'TMDB rating influence',value:rating*13},{label:'Popularity influence',value:popularity*6},{label:'Learned feedback adjustment',value:learningBoost}];
  return{selectedGenres:selected,historyGenres:history,feedbackGenres:reinforced,liked,learningGenres:gs.filter(g=>(Number(weights[g])||0)!==0),learningBoost,components,score:Math.max(0,Math.min(99,Math.round(components.reduce((n,x)=>n+x.value,0)))),watchedSources:state.sourceCount};
 }
-window.CineFlexTasteEngine={refresh:run,getPreferences:prefs,getFeedback:feedback,getRecommendationInsight:recommendationInsight,getLearning:learning};document.addEventListener('DOMContentLoaded',()=>setTimeout(init,1700));window.addEventListener('cineflex:profile-switched',()=>{state.selected=profileGenres();renderChips();run()});window.addEventListener('cineflex-profile-changed',()=>{state.selected=profileGenres();renderChips();run()});window.addEventListener('cineflex:favorite-genres-updated',e=>syncProfileGenres(e.detail));window.addEventListener('cineflex:watch-synced',run);window.addEventListener('cineflex-auth-state',run);
+window.CineFlexTasteEngine={refresh:run,getPreferences:prefs,getFeedback:feedback,getRecommendationInsight:recommendationInsight,getLearning:learning,getLearningMemory:()=>{const m=learning(),rank=Object.entries(m.weights).map(([id,value])=>({id:Number(id),value:Number(value)||0})).filter(x=>x.value).sort((a,b)=>b.value-a.value);return{totals:{...m.totals},totalFeedback:Object.values(m.totals).reduce((a,b)=>a+(Number(b)||0),0),recent:m.history.slice(-12).reverse(),historyCount:m.history.length,positiveGenres:rank.filter(x=>x.value>0).slice(0,4),negativeGenres:rank.filter(x=>x.value<0).slice(-4).reverse(),updatedAt:m.updatedAt,storage:'profile-local'}}};document.addEventListener('DOMContentLoaded',()=>setTimeout(init,1700));window.addEventListener('cineflex:profile-switched',()=>{state.selected=profileGenres();renderChips();run()});window.addEventListener('cineflex-profile-changed',()=>{state.selected=profileGenres();renderChips();run()});window.addEventListener('cineflex:favorite-genres-updated',e=>syncProfileGenres(e.detail));window.addEventListener('cineflex:watch-synced',run);window.addEventListener('cineflex-auth-state',run);
 })();

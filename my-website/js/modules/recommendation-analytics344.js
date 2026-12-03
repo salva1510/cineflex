@@ -17,7 +17,7 @@ function syncLabel(m){
  if(m.pid==='guest')return ['Local only','Sign in and select a profile to enable cloud sync'];
  if(!m.sync.connected)return ['Waiting for profile','Cloud profile record is not currently available'];
  if(!m.sync.ready)return ['Connecting','Preparing profile sync'];
- return ['Sync ready','Signed-in profile sync listener is active'];
+ return m.sync.conflictRecovery?['Sync ready','Cloud learning memory is enabled with automatic conflict recovery']:['Sync ready','Signed-in profile sync listener is active'];
 }
 function render(){
  const root=$('cf-rec-analytics344');if(!root)return;
@@ -28,7 +28,7 @@ function render(){
  '<div class="cf-ra-grid">'+metric('Favorite genres',m.genres.length,'Selected for this profile','fa-heart')+metric('Liked titles',m.liked.length,'Saved recommendation feedback','fa-thumbs-up')+metric('Hidden titles',m.hidden.length,'Titles marked not interested','fa-eye-slash')+metric('More like this',m.more.length,'Genre signals from feedback','fa-wand-magic-sparkles')+metric('Shown now',m.shown,'Current recommendation cards','fa-clapperboard')+metric('Learning history',m.memory.totalFeedback,'Recorded feedback actions','fa-brain')+'</div>'+
  '<div class="cf-ra-bottom"><section class="cf-ra-panel"><h4>Long-term learning memory</h4><div class="cf-ra-chips"><span>♥ Likes: '+(m.memory.totals.like||0)+'</span><span>✕ Not interested: '+(m.memory.totals['not-interested']||0)+'</span><span>✦ More like this: '+(m.memory.totals['more-like']||0)+'</span></div><h4 class="cf-ra-subhead">Positive learned genres</h4><div class="cf-ra-chips">'+(m.memory.positiveGenres.length?m.memory.positiveGenres.map(x=>'<span>'+esc(GENRES[x.id]||('Genre '+x.id))+' +'+x.value+'</span>').join(''):'<small>No positive learning signals yet.</small>')+'</div><h4 class="cf-ra-subhead">Genres to de-prioritize</h4><div class="cf-ra-chips">'+(m.memory.negativeGenres.length?m.memory.negativeGenres.map(x=>'<span>'+esc(GENRES[x.id]||('Genre '+x.id))+' '+x.value+'</span>').join(''):'<small>No negative learning signals yet.</small>')+'</div><h4 class="cf-ra-subhead">Favorite genres</h4><div class="cf-ra-chips">'+(chips.length?chips.map(x=>'<span>'+esc(x)+'</span>').join(''):'<small>No favorite genres selected yet.</small>')+'</div><h4 class="cf-ra-subhead">Genres reinforced by feedback</h4><div class="cf-ra-chips">'+(feedbackGenres.length?feedbackGenres.map(x=>'<span>'+esc(x)+'</span>').join(''):'<small>No “More like this” genre signals yet.</small>')+'</div></section>'+
  '<section class="cf-ra-panel cf-ra-sync"><div class="cf-ra-sync-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div><div><h4>Cross-device sync</h4><b>'+esc(syncTitle)+'</b><p>'+esc(syncDesc)+'</p><small>Profile: '+esc(m.pid)+'</small></div></section></div>'+
- '<p class="cf-ra-note">Learning totals are cumulative profile-local feedback actions; the recent event list is capped at 500 entries. Learning memory is stored in this browser/profile and is not cross-device synced. Sync status indicates readiness, not proof that another device has received the latest changes.</p>';
+ '<p class="cf-ra-note">Learning totals are cumulative profile-local feedback actions; the recent event list is capped at 500 entries. Learning memory is profile-specific and syncs through the signed-in cloud profile. Conflict recovery merges feedback from concurrent devices; sync readiness does not prove another device has received the latest changes.</p>';
  root.querySelector('[data-ra-refresh]')?.addEventListener('click',()=>{render();window.CineFlexRecommendationSync343?.refresh?.()});
 }
 function metric(label,value,desc,icon){return '<article class="cf-ra-stat"><span class="cf-ra-stat-icon"><i class="fa-solid '+icon+'"></i></span><strong>'+value+'</strong><b>'+label+'</b><small>'+desc+'</small></article>'}
@@ -42,7 +42,7 @@ function schedule(){if(refreshQueued)return;refreshQueued=true;requestAnimationF
 function init(){
  mount();
  if(!observer){observer=new MutationObserver(()=>{if(!$('cf-rec-analytics344'))mount()});observer.observe(document.body,{childList:true,subtree:true})}
- ['cineflex:favorite-genres-updated','cineflex:recommendation-feedback-updated','cineflex:profile-switched','cineflex-profile-changed','cineflex-auth-state','cineflex:watch-synced','online','offline','storage'].forEach(ev=>window.addEventListener(ev,schedule));
+ ['cineflex:favorite-genres-updated','cineflex:recommendation-feedback-updated','cineflex:recommendation-learning-updated','cineflex:profile-switched','cineflex-profile-changed','cineflex-auth-state','cineflex:watch-synced','online','offline','storage'].forEach(ev=>window.addEventListener(ev,schedule));
  schedule();
 }
 window.CineFlexRecommendationAnalytics344={refresh:render,getMetrics:metrics};

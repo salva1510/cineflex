@@ -51,6 +51,7 @@ async function writeFields(fields){
 }
 async function pushLocal(){if(!ready||!ref||applying)return;const snapshot=current();await writeFields({genres:snapshot.favoriteGenres,feedback:snapshot.recommendationFeedback,learning:snapshot.recommendationLearningMemory})}
 async function start(){
+ if(!window.CineFlexTasteEngine){setTimeout(start,800);return}
  const id=profile(),u=user(),d=db();if(unsub){try{unsub()}catch(_){}}unsub=null;ref=null;ready=false;activeId=id;genreStamp=0;feedbackStamp=0;learningStamp=0;
  if(!id||id==='guest'||!u||!d||typeof d.collection!=='function')return;
  try{

@@ -30,8 +30,9 @@ function scoreCandidate(x,chosen,inferred,signals,model){
 }
 function rerankCurrent(){
  const model=learning(),signals=feedback(),ctx=state.explainContext||{chosen:profileGenres(),inferred:[],moreGenres:signals.moreGenres,liked:signals.liked};
+ ctx.moreGenres=[...signals.moreGenres];ctx.liked=[...signals.liked];ctx.learningWeights={...model.weights};state.explainContext=ctx;
  const excluded=new Set(signals.hidden);
- state.items=state.items.filter(x=>!excluded.has(type(x)+':'+x.id)).map(x=>scoreCandidate(x,ctx.chosen,ctx.inferred,signals,model)).sort((a,b)=>b.score-a.score).slice(0,18);
+ state.items=state.items.map(x=>x.item).filter(x=>x&&!excluded.has(type(x)+':'+x.id)).map(x=>scoreCandidate(x,ctx.chosen,ctx.inferred,signals,model)).sort((a,b)=>b.score-a.score).slice(0,18);
  const box=$('cf-ai-results');if(box)box.innerHTML=state.items.map(x=>card(x.item,x.score,x.reason)).join('');
  window.dispatchEvent(new CustomEvent('cineflex:recommendation-learning-updated',{detail:{profileId:profile(),learning:model}}));
  window.CineFlexRecommendationInsights345?.refresh?.();

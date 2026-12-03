@@ -1,0 +1,14 @@
+/* CineFlex Mobile Experience Pro 322.0 */
+@media(max-width:800px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .cf-native-bottom-nav{left:0;right:0;bottom:0;width:100%;border-radius:16px 16px 0 0;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));}
+ .cf-native-bottom-nav .nav-item{flex:1;gap:5px}
+ .cf-native-bottom-nav .nav-item i{font-size:17px}
+ .cf-native-bottom-nav .nav-item span{font-size:10px;white-space:nowrap}
+ #search-overlay{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+ #searchInput{font-size:16px}
+}
+@media(max-width:360px){
+ .cf-native-bottom-nav .nav-item span{font-size:9px}
+ .cf-native-bottom-nav .nav-item i{font-size:15px}
+}

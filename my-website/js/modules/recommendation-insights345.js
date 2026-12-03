@@ -19,13 +19,13 @@ function context(){
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function explain(item,score,ctx){
- const gs=genres(item),selected=gs.filter(g=>ctx.chosen.includes(g)),history=gs.filter(g=>ctx.inferred.includes(g)),feedback=gs.filter(g=>ctx.more.includes(g)),liked=ctx.liked.includes(key(item));
- const rating=Math.min(10,Number(item.vote_average)||0)/10,popularity=Math.min(1,Math.log10(Math.max(1,Number(item.popularity)||1))/5);
- const components=[['Base discovery score',48],['Favorite genre match',selected.length*10],['Watch-history genre match',history.length*5],['“More like this” feedback',feedback.length*9],['Previously liked title bonus',liked?8:0],['TMDB rating influence',Math.round(rating*13*100)/100],['Popularity influence',Math.round(popularity*6*100)/100]];
+ const exact=window.CineFlexTasteEngine?.getRecommendationInsight?.(item);
+ const gs=genres(item),selected=exact?.selectedGenres||gs.filter(g=>ctx.chosen.includes(g)),history=exact?.historyGenres||gs.filter(g=>ctx.inferred.includes(g)),feedback=exact?.feedbackGenres||gs.filter(g=>ctx.more.includes(g)),liked=exact?.liked??ctx.liked.includes(key(item));
+ const components=(exact?.components||[{label:'Base discovery score',value:48},{label:'Favorite genre match',value:selected.length*10},{label:'Watch-history genre match',value:history.length*5},{label:'More like this feedback',value:feedback.length*9},{label:'Previously liked title bonus',value:liked?8:0},{label:'TMDB rating influence',value:Math.min(10,Number(item.vote_average)||0)/10*13},{label:'Popularity influence',value:Math.min(1,Math.log10(Math.max(1,Number(item.popularity)||1))/5)*6}]).map(x=>[x.label,x.value]);
  const labels=a=>a.length?a.map(g=>GENRES[g]||('Genre '+g)).join(', '):'No direct match';
  const positives=[];
  if(selected.length)positives.push('Matches your selected genres: '+labels(selected)+'.');
- if(history.length)positives.push('Shares genres with your recent saved or watched titles: '+labels(history)+'.');
+ if(history.length)positives.push('Shares genres with titles in your watch-history signals: '+labels(history)+'.');
  if(feedback.length)positives.push('Matches genres reinforced by “More like this”: '+labels(feedback)+'.');
  if(liked)positives.push('This title is already in your liked recommendation feedback.');
  if(!positives.length)positives.push('Included through discovery results; its rating and popularity can influence its position even without a direct genre match.');

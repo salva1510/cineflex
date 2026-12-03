@@ -79,15 +79,15 @@ async function start(){
  try{
   const doc=d.collection('users').doc(u.uid).collection('profiles').doc(id),snap=await doc.get();if(!snap.exists){console.info('[CineFlex] Recommendation sync waiting for this profile cloud record.');return}
   ref=doc;const data=snap.data()||{},remoteGenreStamp=Number(data.favoriteGenresUpdatedAtMs||0),remoteFeedbackStamp=Number(data.recommendationFeedbackUpdatedAtMs||0),remoteLearningStamp=Number(data.recommendationLearningUpdatedAtMs||0);
-  const local=current(),hasRemoteGenres=Array.isArray(data.favoriteGenres),hasRemoteFeedback=!!data.recommendationFeedback,hasRemoteLearning=!!data.recommendationLearningMemory;
-  if(hasRemoteGenres||hasRemoteFeedback||(hasRemoteLearning&&remoteLearningStamp>=Number(local.recommendationLearningMemory.updatedAt||0))){
-   applyRemote({favoriteGenres:hasRemoteGenres?data.favoriteGenres:local.favoriteGenres,recommendationFeedback:hasRemoteFeedback?data.recommendationFeedback:local.recommendationFeedback,recommendationLearningMemory:hasRemoteLearning&&remoteLearningStamp>=Number(local.recommendationLearningMemory.updatedAt||0)?data.recommendationLearningMemory:null,favoriteGenresUpdatedAtMs:remoteGenreStamp,recommendationFeedbackUpdatedAtMs:remoteFeedbackStamp,recommendationLearningUpdatedAtMs:remoteLearningStamp});
+  const local=current(),hasRemoteGenres=Array.isArray(data.favoriteGenres),hasRemoteFeedback=!!data.recommendationFeedback,hasRemoteLearning=!!data.recommendationLearningMemory,mergedLearning=mergeLearning(local.recommendationLearningMemory,hasRemoteLearning?data.recommendationLearningMemory:{});
+  if(hasRemoteGenres||hasRemoteFeedback||hasRemoteLearning){
+   applyRemote({favoriteGenres:hasRemoteGenres?data.favoriteGenres:local.favoriteGenres,recommendationFeedback:hasRemoteFeedback?data.recommendationFeedback:local.recommendationFeedback,recommendationLearningMemory:hasRemoteLearning?mergedLearning:null,favoriteGenresUpdatedAtMs:remoteGenreStamp,recommendationFeedbackUpdatedAtMs:remoteFeedbackStamp,recommendationLearningUpdatedAtMs:remoteLearningStamp});
   }
   ready=true;
   const patch={};
   if(!hasRemoteGenres&&local.favoriteGenres.length)patch.genres=local.favoriteGenres;
   if(!hasRemoteFeedback&&(local.recommendationFeedback.liked.length||local.recommendationFeedback.hidden.length||local.recommendationFeedback.moreGenres.length))patch.feedback=local.recommendationFeedback;
-  if(local.recommendationLearningMemory.updatedAt>remoteLearningStamp)patch.learning=local.recommendationLearningMemory;
+  if(hasRemoteLearning||local.recommendationLearningMemory.updatedAt)patch.learning=mergedLearning;
   if(Object.keys(patch).length)await writeFields(patch);
   unsub=doc.onSnapshot(docSnap=>{
    if(!docSnap.exists||writing||activeId!==id)return;

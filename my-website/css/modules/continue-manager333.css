@@ -1,0 +1,13 @@
+/* CineFlex Build 333.0 — Continue Watching Pro controls */
+.cf-continue-manager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.cf-continue-manager>span{font-size:11px;color:#a8adbb;font-weight:700;letter-spacing:.04em}
+.cf-continue-filters{display:flex;gap:7px;flex-wrap:wrap}
+.cf-continue-filters button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#d7d9e0;border-radius:999px;padding:8px 13px;font-size:11px;font-weight:900;cursor:pointer;transition:.18s ease}
+.cf-continue-filters button.active{background:linear-gradient(135deg,#e50914,#a80018);border-color:#ff4652;color:#fff;box-shadow:0 5px 18px rgba(229,9,20,.25)}
+.cf-ultimate-continue-card{position:relative}
+.cf-ultimate-continue-card[hidden]{display:none!important}
+.cf-continue-remove{position:absolute;top:8px;right:8px;width:30px;height:30px;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(8,8,12,.88);color:#fff;font-size:21px;line-height:1;display:grid;place-items:center;cursor:pointer;opacity:.9;z-index:5;backdrop-filter:blur(8px)}
+.cf-continue-remove:hover,.cf-continue-remove:focus-visible{background:#e50914;border-color:#ff6570;outline:2px solid rgba(255,255,255,.8);outline-offset:2px}
+@media(hover:hover){.cf-continue-remove{opacity:0;transform:scale(.9);transition:.18s ease}.cf-ultimate-continue-card:hover .cf-continue-remove,.cf-continue-remove:focus-visible{opacity:1;transform:scale(1)}}
+@media(max-width:600px){.cf-continue-manager{align-items:flex-start}.cf-continue-filters{width:100%}.cf-continue-filters button{flex:1;padding:9px 8px}.cf-continue-remove{opacity:1}}
+@media(prefers-reduced-motion:reduce){.cf-continue-filters button,.cf-continue-remove{transition:none}}

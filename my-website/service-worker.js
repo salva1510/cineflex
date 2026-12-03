@@ -1,4 +1,4 @@
-const CACHE_NAME = "cineflex-342.0-smart-recommendation-feedback-pro";
+const CACHE_NAME = "cineflex-343.0-cross-device-recommendation-sync-pro";
 const PAGE_CACHE = "cineflex-315.4-tv-install";
 const MEDIA_CACHE = "cineflex-311.0-retention-pro";
 
@@ -33,6 +33,7 @@ const CORE_ASSETS = [
   "/js/modules/movie-concierge327.js",
   "/js/modules/my-list-cloud329.js",
   "/js/modules/profile-sync330.js",
+  "/js/modules/recommendation-sync343.js",
   "/js/modules/catalog-browser.js",
   "/css/modules/catalog-browser.css",
   "/js/modules/movie-compare336.js",

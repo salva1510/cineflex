@@ -11,6 +11,7 @@ service cloud.firestore {
       return signedIn()
         && (
           request.auth.uid == "M3GxGOkF9ZWoezkICNpvS5ID1Hz2"
+          || request.auth.uid == "6t6m25YN7AM2d8iIecT6kUTC1me2"
           || (
             request.auth.token.email != null
             && request.auth.token.email == "emviemsalva@gmail.com"

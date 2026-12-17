@@ -399,8 +399,11 @@
     controls.innerHTML = `
       <div class="anime-avatar-heading"><strong>ANIME CHARACTER AVATARS</strong><span>Popular characters + searchable anime database</span></div>
       <input id="animeAvatarSearch" type="search" placeholder="Search character or anime..." autocomplete="off" aria-label="Search anime characters">
+      <div class="anime-avatar-featured" aria-label="Popular anime character searches">
+        <button type="button" data-anime-query="Goku">Goku</button><button type="button" data-anime-query="Naruto Uzumaki">Naruto</button><button type="button" data-anime-query="Monkey D. Luffy">Luffy</button><button type="button" data-anime-query="Satoru Gojo">Gojo</button><button type="button" data-anime-query="Tanjiro Kamado">Tanjiro</button><button type="button" data-anime-query="Levi Ackerman">Levi</button><button type="button" data-anime-query="Saitama">Saitama</button><button type="button" data-anime-query="Kakashi Hatake">Kakashi</button><button type="button" data-anime-query="Roronoa Zoro">Zoro</button><button type="button" data-anime-query="Itachi Uchiha">Itachi</button><button type="button" data-anime-query="Nezuko Kamado">Nezuko</button><button type="button" data-anime-query="Sasuke Uchiha">Sasuke</button>
+      </div>
       <div class="anime-avatar-actions"><button type="button" class="anime-avatar-tab active" data-mode="popular">Popular</button><button type="button" class="anime-avatar-tab" data-mode="search">Search results</button><button type="button" id="animeAvatarMore">Load more</button></div>
-      <p id="animeAvatarStatus" role="status">Loading popular anime characters...</p>`;
+      <p id="animeAvatarStatus" role="status">Choose a popular character or load the gallery...</p>`;
     picker.parentNode.insertBefore(controls, picker);
     const search = controls.querySelector("#animeAvatarSearch");
     let debounce;
@@ -425,6 +428,16 @@
       animeAvatarState.page = 1;
       animeAvatarState.items = [];
       animeAvatarState.hasNext = true;
+      updateAnimeAvatarTabs();
+      loadAnimeAvatars(true);
+    }));
+    controls.querySelectorAll("[data-anime-query]").forEach(btn => btn.addEventListener("click", () => {
+      animeAvatarState.query = btn.dataset.animeQuery;
+      animeAvatarState.mode = "search";
+      animeAvatarState.page = 1;
+      animeAvatarState.items = [];
+      animeAvatarState.hasNext = true;
+      search.value = animeAvatarState.query;
       updateAnimeAvatarTabs();
       loadAnimeAvatars(true);
     }));
@@ -545,7 +558,7 @@
       if (!ref) return;
       const makeDefault = !!$("defaultProfile")?.checked;
       const pinValue = ($("profilePin")?.value || "").trim();
-      if (pinValue && !/^\\d{4,6}$/.test(pinValue)) return toast("Ang Profile PIN ay dapat 4–6 digits.");
+      if (pinValue && !/^\d{4,6}$/.test(pinValue)) return toast("Ang Profile PIN ay dapat 4–6 digits.");
       const payload = { name, avatar: state.selectedAvatar, kids: !!$("kidsProfile")?.checked, profileTheme: state.selectedTheme, updatedAt: Date.now(), isDefault: makeDefault };
       if (pinValue) payload.pinHash = await hashProfilePin(pinValue);
       else if (state.editingId) { const existing = state.profiles.find(p => p.id === state.editingId); if (existing?.pinHash) payload.pinHash = existing.pinHash; }

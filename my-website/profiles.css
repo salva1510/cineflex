@@ -226,3 +226,15 @@ body:has(#addProfileModal:not(.hidden)) .menu-drawer{pointer-events:none!importa
 .profile-card.cf-themed-profile .profile-avatar{border-color:#c084fc;box-shadow:0 0 22px rgba(192,132,252,.5),0 18px 40px rgba(0,0,0,.45)}
 .profile-card.cf-themed-profile .profile-name{font-weight:900;color:#e9d5ff}
 @media(max-width:520px){.profile-theme-picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* BUILD 333.0 — reliable drawer profile editing controls */
+.drawer-profile-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px}
+.drawer-profile-row .drawer-profile{min-width:0;cursor:pointer}
+.drawer-profile-actions{display:flex;align-items:center;gap:5px}
+.drawer-profile-actions button{min-width:34px;height:34px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(255,255,255,.09);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;cursor:pointer}
+.drawer-profile-actions button:first-child{background:rgba(229,9,20,.22);border-color:rgba(229,9,20,.55)}
+.drawer-profile-actions button.delete{color:#ff9ca3}
+.drawer-profile-actions button.star{color:#ffd36a}
+.drawer-profile-actions button.star.active{background:#ffd36a;color:#111}
+.drawer-profile-actions button span{font-size:11px;font-weight:800}
+@media(max-width:420px){.drawer-profile-row{grid-template-columns:minmax(0,1fr) auto;gap:4px}.drawer-profile-actions{gap:3px}.drawer-profile-actions button{min-width:30px;height:32px;padding:0 6px}.drawer-profile-actions button span{display:none}}

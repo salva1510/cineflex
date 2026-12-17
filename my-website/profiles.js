@@ -218,6 +218,25 @@
         const snap = await ref.orderBy("createdAt", "asc").get().catch(() => ref.get());
         state.profiles = [];
         snap.forEach(doc => state.profiles.push({ id: doc.id, ...doc.data() }));
+
+        // Clean up unused duplicate auto-created "Main" profiles.
+        // Keep the oldest Main profile; only remove additional exact-name Main entries.
+        const mainProfiles = state.profiles
+          .filter(profile => String(profile.name || "").trim().toLowerCase() === "main")
+          .sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+        if (mainProfiles.length > 1) {
+          const duplicates = mainProfiles.slice(1);
+          await Promise.all(duplicates.map(profile => ref.doc(profile.id).delete()));
+          const duplicateIds = new Set(duplicates.map(profile => profile.id));
+          state.profiles = state.profiles.filter(profile => !duplicateIds.has(profile.id));
+          if (duplicateIds.has(localStorage.getItem("cineflex_profile"))) {
+            localStorage.removeItem("cineflex_profile");
+          }
+          if (duplicateIds.has(localStorage.getItem("cineflex_default_profile"))) {
+            localStorage.removeItem("cineflex_default_profile");
+          }
+        }
+
         if (!state.profiles.length) {
           await createDefaultProfile();
           return;

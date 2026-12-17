@@ -27,6 +27,7 @@
     defaultProfileId: localStorage.getItem("cineflex_default_profile") || ""
   };
 
+  let profilesLoadPromise = null;
   const $ = (id) => document.getElementById(id);
   const safeText = (value) => String(value || "").replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
   const isProfilesPage = () => location.pathname.indexOf("profiles.html") !== -1;
@@ -205,34 +206,39 @@
     return dbObj.collection("users").doc(user.uid).collection("profiles");
   }
 
-  async function loadProfiles() {
-    ensureSelector();
-    ensureModal();
-    try {
-      const ref = await collectionRef(false);
-      if (!ref) return;
-      const snap = await ref.orderBy("createdAt", "asc").get().catch(() => ref.get());
-      state.profiles = [];
-      snap.forEach(doc => state.profiles.push({ id: doc.id, ...doc.data() }));
-      if (!state.profiles.length) {
-        await createDefaultProfile();
-        return;
+  function loadProfiles() {
+    // Coalesce simultaneous Firebase auth callbacks into one profile load.
+    if (profilesLoadPromise) return profilesLoadPromise;
+    profilesLoadPromise = (async () => {
+      ensureSelector();
+      ensureModal();
+      try {
+        const ref = await collectionRef(false);
+        if (!ref) return;
+        const snap = await ref.orderBy("createdAt", "asc").get().catch(() => ref.get());
+        state.profiles = [];
+        snap.forEach(doc => state.profiles.push({ id: doc.id, ...doc.data() }));
+        if (!state.profiles.length) {
+          await createDefaultProfile();
+          return;
+        }
+        const firebaseDefault = state.profiles.find(p => p.isDefault)?.id;
+        state.defaultProfileId = localStorage.getItem("cineflex_default_profile") || firebaseDefault || state.profiles[0].id;
+        localStorage.setItem("cineflex_default_profile", state.defaultProfileId);
+        const saved = localStorage.getItem("cineflex_profile");
+        renderDrawerProfiles();
+        if (!isProfilesPage()) {
+          const usableId = (saved && state.profiles.some(p => p.id === saved)) ? saved : (state.defaultProfileId || state.profiles[0].id);
+          await selectProfile(usableId, true);
+          return;
+        }
+        renderProfiles();
+      } catch (err) {
+        console.error("CineFlex profiles load error:", err);
+        toast("Hindi ma-load ang profiles. Check Firebase rules.");
       }
-      const firebaseDefault = state.profiles.find(p => p.isDefault)?.id;
-      state.defaultProfileId = localStorage.getItem("cineflex_default_profile") || firebaseDefault || state.profiles[0].id;
-      localStorage.setItem("cineflex_default_profile", state.defaultProfileId);
-      const saved = localStorage.getItem("cineflex_profile");
-      renderDrawerProfiles();
-      if (!isProfilesPage()) {
-        const usableId = (saved && state.profiles.some(p => p.id === saved)) ? saved : (state.defaultProfileId || state.profiles[0].id);
-        await selectProfile(usableId, true);
-        return;
-      }
-      renderProfiles();
-    } catch (err) {
-      console.error("CineFlex profiles load error:", err);
-      toast("Hindi ma-load ang profiles. Check Firebase rules.");
-    }
+    })().finally(() => { profilesLoadPromise = null; });
+    return profilesLoadPromise;
   }
 
   async function createDefaultProfile() {
@@ -241,15 +247,21 @@
     const ref = await collectionRef(false);
     if (!ref || !user) return;
     const name = (user.displayName || "Main").slice(0, 20);
-    await ref.add({
-      name,
-      avatar: user.photoURL || DEFAULT_AVATARS[0],
-      kids: false,
-      watchlist: [],
-      continueWatching: [],
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      isDefault: true
+    // Deterministic ID + transaction prevents duplicate defaults across tabs/devices.
+    const defaultRef = ref.doc("__default__");
+    await ref.firestore.runTransaction(async transaction => {
+      const existing = await transaction.get(defaultRef);
+      if (existing.exists) return;
+      transaction.set(defaultRef, {
+        name,
+        avatar: user.photoURL || DEFAULT_AVATARS[0],
+        kids: false,
+        watchlist: [],
+        continueWatching: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        isDefault: true
+      });
     });
     await loadProfiles();
   }

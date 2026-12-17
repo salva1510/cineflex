@@ -452,28 +452,61 @@
     animeAvatarState.loading = true;
     if (status) status.textContent = "Loading anime characters...";
     if (more) more.disabled = true;
+
+    const query = animeAvatarState.query.trim();
+    const page = animeAvatarState.page;
+    const timeoutFetch = async (url, options = {}) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 9000);
+      try {
+        const response = await fetch(url, { ...options, signal: controller.signal, headers: { "Accept": "application/json", ...(options.headers || {}) } });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return await response.json();
+      } finally { clearTimeout(timer); }
+    };
+    const mapJikan = payload => (payload.data || [])
+      .filter(item => item.images?.webp?.image_url || item.images?.jpg?.image_url)
+      .map(item => ({ id: "mal-" + item.mal_id, name: item.name || "Anime character", image: item.images?.webp?.image_url || item.images?.jpg?.image_url }));
+    const mapKitsu = payload => (payload.data || [])
+      .filter(item => item.attributes?.image?.original || item.attributes?.image?.large || item.attributes?.image?.small)
+      .map(item => ({ id: "kitsu-" + item.id, name: item.attributes?.name || item.attributes?.slug || "Anime character", image: item.attributes?.image?.original || item.attributes?.image?.large || item.attributes?.image?.small }));
+
     try {
-      const endpoint = animeAvatarState.mode === "search" && animeAvatarState.query
-        ? "https://api.jikan.moe/v4/characters?q=" + encodeURIComponent(animeAvatarState.query) + "&page=" + animeAvatarState.page + "&limit=24"
-        : "https://api.jikan.moe/v4/top/characters?page=" + animeAvatarState.page + "&limit=24";
-      const response = await fetch(endpoint, { headers: { "Accept": "application/json" } });
-      if (!response.ok) throw new Error("Anime database is temporarily unavailable.");
-      const payload = await response.json();
-      const rows = (payload.data || []).filter(item => item.images?.jpg?.image_url || item.images?.webp?.image_url);
-      const mapped = rows.map(item => ({ id: item.mal_id, name: item.name || "Anime character", image: item.images?.webp?.image_url || item.images?.jpg?.image_url }));
+      let mapped = [];
+      let hasNext = false;
+      try {
+        const endpoint = query
+          ? "https://api.jikan.moe/v4/characters?q=" + encodeURIComponent(query) + "&page=" + page + "&limit=24"
+          : "https://api.jikan.moe/v4/top/characters?page=" + page + "&limit=24";
+        const payload = await timeoutFetch(endpoint);
+        mapped = mapJikan(payload);
+        hasNext = !!payload.pagination?.has_next_page;
+      } catch (jikanError) {
+        // Jikan can throttle requests; use Kitsu as a second public anime database.
+        const endpoint = query
+          ? "https://kitsu.io/api/edge/characters?filter[name]=" + encodeURIComponent(query) + "&page[limit]=20"
+          : "https://kitsu.io/api/edge/characters?page[limit]=20&page[offset]=" + ((page - 1) * 20);
+        const payload = await timeoutFetch(endpoint);
+        mapped = mapKitsu(payload);
+        hasNext = (payload.data || []).length >= 20;
+      }
       animeAvatarState.items = reset ? mapped : animeAvatarState.items.concat(mapped.filter(x => !animeAvatarState.items.some(y => y.id === x.id)));
-      animeAvatarState.hasNext = !!payload.pagination?.has_next_page;
-      animeAvatarState.page += 1;
+      animeAvatarState.hasNext = hasNext;
+      animeAvatarState.page = page + 1;
       renderAvatarPicker();
-      if (status) status.textContent = animeAvatarState.items.length ? animeAvatarState.items.length + " characters loaded. Search for more or tap Load more." : "Walang nahanap. Subukan ang ibang pangalan.";
+      if (status) status.textContent = animeAvatarState.items.length
+        ? animeAvatarState.items.length + " anime avatars loaded. Tap one to select."
+        : "Walang nahanap na character. Subukan ang ibang pangalan.";
     } catch (error) {
-      if (status) status.textContent = "Hindi ma-load ngayon ang anime database. Check internet at subukan ulit.";
-      if (!animeAvatarState.items.length) picker.innerHTML = DEFAULT_AVATARS.map(src => `<button type="button" class="avatar-choice ${src === state.selectedAvatar ? 'active' : ''}" onclick="chooseAvatar('${src}')"><img src="${src}" alt="Avatar"></button>`).join("");
+      console.warn("CineFlex anime avatar loading failed:", error);
+      animeAvatarState.hasNext = false;
+      if (status) status.textContent = "Hindi maabot ang anime databases ngayon. Subukan ulit mamaya o gumamit muna ng built-in avatars.";
     } finally {
       animeAvatarState.loading = false;
-      if (more) { more.disabled = !animeAvatarState.hasNext; more.textContent = animeAvatarState.hasNext ? "Load more" : "No more results"; }
+      if (more) { more.disabled = !animeAvatarState.hasNext; more.textContent = animeAvatarState.hasNext ? "Load more" : "Try another search"; }
     }
   }
+
   const PROFILE_THEMES = {crimson:['#ff3155','#7f1029'],violet:['#c084fc','#4c1d95'],ocean:['#38bdf8','#075985'],emerald:['#34d399','#065f46'],gold:['#fbbf24','#92400e'],shadow:['#a1a1aa','#27272a']};
   function ensureProfileThemeControls() {
     const modal = $("addProfileModal"); if (!modal || $("profileThemePicker")) return;

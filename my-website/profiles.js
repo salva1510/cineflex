@@ -143,13 +143,21 @@
       const name = safeText(profile.name || "Profile");
       const avatar = safeText(profile.avatar || DEFAULT_AVATARS[0]);
       const active = profile.id === activeId ? "active" : "";
+      const actions = state.manageMode ? `
+        <div class="drawer-profile-actions">
+          <button type="button" title="Edit profile" aria-label="Edit ${name}" onclick="event.stopPropagation(); editProfile('${profile.id}')"><i class="fa-solid fa-pen"></i><span>Edit</span></button>
+          <button type="button" title="Delete profile" aria-label="Delete ${name}" class="delete" onclick="event.stopPropagation(); deleteProfile('${profile.id}')"><i class="fa-solid fa-trash"></i></button>
+          <button type="button" title="Set default profile" aria-label="Set ${name} as default" class="star ${profile.id === state.defaultProfileId ? 'active' : ''}" onclick="event.stopPropagation(); setDefaultProfile('${profile.id}')"><i class="fa-solid fa-star"></i></button>
+        </div>` : "";
       wrap.insertAdjacentHTML("beforeend", `
-        <button type="button" class="drawer-profile ${active}" onclick="selectProfile('${profile.id}')">
-          <img src="${avatar}" alt="${name}">
-          <span>${name}</span>
-          ${profile.kids ? '<em>KIDS</em>' : ''}
-          ${state.manageMode ? `<b title="Edit" onclick="event.stopPropagation(); editProfile('${profile.id}')"><i class="fa-solid fa-pen"></i></b><b title="Delete" class="delete" onclick="event.stopPropagation(); deleteProfile('${profile.id}')"><i class="fa-solid fa-trash"></i></b><b title="Default" class="star ${profile.id === state.defaultProfileId ? 'active' : ''}" onclick="event.stopPropagation(); setDefaultProfile('${profile.id}')"><i class="fa-solid fa-star"></i></b>` : ''}
-        </button>`);
+        <div class="drawer-profile-row">
+          <button type="button" class="drawer-profile ${active}" onclick="selectProfile('${profile.id}')">
+            <img src="${avatar}" alt="${name}">
+            <span>${name}</span>
+            ${profile.kids ? '<em>KIDS</em>' : ''}
+          </button>
+          ${actions}
+        </div>`);
     });
     const addBtn = document.querySelector(".drawer-add-profile");
     if (addBtn) addBtn.style.display = state.profiles.length >= MAX_PROFILES ? "none" : "flex";

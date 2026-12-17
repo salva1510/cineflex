@@ -54,7 +54,7 @@
     </div>
 
     <div class="profile-pin-field"><label for="profilePin">Profile Lock / Parent PIN</label><input id="profilePin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="6" pattern="[0-9]{4,6}" placeholder="4–6 digit PIN"><small id="profilePinHint">Optional. 4–6 digits para i-lock ang profile at protektahan ang Kids profile.</small></div>
-    <div class="avatar-title">Choose avatar</div>
+    <div class="avatar-title">Choose avatar</div>\n    <div class="custom-avatar-upload"><label for="profileAvatarUpload"><i class="fa-solid fa-cloud-arrow-up"></i> Upload your own image</label><input id="profileAvatarUpload" type="file" accept="image/*" onchange="uploadProfileAvatar(this)"><small>JPG, PNG, or WebP · maximum 5MB</small></div>
     <div id="avatarPicker" class="avatar-picker"></div>
 
     <div class="modal-buttons">
@@ -66,11 +66,11 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>\n<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
 <script src="firebase.js?v=9.0.300"></script>
   <script src="js/core/cineflex-presence.js?v=1.0"></script>
 
-<script src="profiles.js?v=316.5"></script>
+<script src="profiles.js?v=316.6"></script>
   <script src="js/modules/tv-universal313.js?v=313.0"></script>
 </body>
 </html>

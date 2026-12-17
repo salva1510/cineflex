@@ -553,6 +553,49 @@
     state.selectedAvatar = src;
     renderAvatarPicker();
   };
+
+  window.uploadProfileAvatar = async function (input) {
+    const file = input?.files?.[0];
+    if (!file) return;
+    if (!file.type || !file.type.startsWith("image/")) {
+      toast("Image file lang ang puwedeng i-upload.");
+      input.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast("Maximum 5MB lang ang avatar image.");
+      input.value = "";
+      return;
+    }
+    const authObj = window.auth || (typeof auth !== "undefined" ? auth : null);
+    const user = authObj?.currentUser || await waitForFirebaseUser(3000);
+    if (!user) {
+      toast("Mag-login muna bago mag-upload ng avatar.");
+      input.value = "";
+      return;
+    }
+    try {
+      const storage = firebase.storage();
+      const extension = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = "users/" + user.uid + "/profile-avatars/" + Date.now() + "-" + Math.random().toString(36).slice(2) + "." + extension;
+      const ref = storage.ref().child(path);
+      toast("Uploading avatar...");
+      const snapshot = await ref.put(file, { contentType: file.type });
+      const url = await snapshot.ref.getDownloadURL();
+      state.selectedAvatar = url;
+      renderAvatarPicker();
+      const status = $("animeAvatarStatus");
+      if (status) status.textContent = "Custom avatar uploaded. Tap Save Changes to apply.";
+      toast("Avatar uploaded. Pindutin ang Save Changes.");
+    } catch (error) {
+      console.error("CineFlex avatar upload error:", error);
+      toast(error?.code === "storage/unauthorized"
+        ? "Hindi pinapayagan ng Firebase Storage Rules ang upload. I-publish muna ang Storage Rules."
+        : "Hindi na-upload ang avatar. Subukan ulit.");
+    } finally {
+      input.value = "";
+    }
+  };
   window.createProfile = async function () {
     try { window.closeMenuDrawer?.(); } catch(e) {}
     document.body.classList.remove('drawer-open');
